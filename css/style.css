@@ -63,7 +63,17 @@ button{cursor:pointer}
 .hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;gap:10px;align-items:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(13px,2.2vw,20px)}
 .hud > *{pointer-events:auto}
 .hbtn{border:0;border-radius:10px;background:rgba(18,48,58,.85);color:#fff;padding:6px 12px;font:inherit}
-#hearts{color:var(--red);letter-spacing:2px;text-shadow:0 2px 0 rgba(255,255,255,.7);font-size:1.3em;line-height:1}
+#pen b{color:var(--red);letter-spacing:2px}
+.shop h2{font-size:26px}
+.shop h3{font-size:17px}
+.shophead{display:flex;gap:14px;align-items:center}
+#avatar{flex:none;background:var(--paper-2);border-radius:14px}
+.goods{display:flex;gap:8px;flex-wrap:wrap}
+.good{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.good i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid var(--ink)}
+.good.on{background:var(--yellow);font-weight:700}
+.good[disabled]{opacity:.5;cursor:default}
+.good small{color:var(--ink-soft)}
 .pill{background:rgba(246,239,220,.92);border-radius:99px;padding:4px 12px;color:var(--ink);font-variant-numeric:tabular-nums}
 #prog{margin-left:auto}
 #toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:12px;font-weight:700;max-width:86%;text-align:center}

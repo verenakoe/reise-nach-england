@@ -7,6 +7,8 @@ const fresh = () => ({
   done: {},      // Etappen-ID -> true
   cur: null,     // laufende Etappe: {id, left: [Item-IDs, die noch richtig beantwortet werden müssen]}
   items: {},     // Item-ID -> [richtig, falsch, letzter Tag]
+  own: {},      // gekaufte Sachen aus dem Reiseladen
+  look: {jacket: "#e9603f", hat: ""},
   mute: false,
   at: 0
 });

@@ -67,20 +67,21 @@ export function ask(root, it, opts = {}) {
       if (answered) return; answered = true;
       const sol = it.en[0];
       const el = h("div", {class: "fb " + (ok ? "ok" : "no"), role: "status"});
-      if (ok) el.append(h("b", {class: "fbh"}, "Richtig. Die Schranke geht auf."), h("span", {class: "sol"}, sol));
+      if (ok) el.append(h("b", {class: "fbh"}, "Richtig."), h("span", {class: "sol"}, sol));
       else {
         el.append(h("b", {class: "fbh"}, note || "Falsch."), h("span", {}, "Richtig ist: ", h("span", {class: "sol"}, sol)));
         if (it.rule) el.append(h("span", {class: "rule"}, "Regel: " + it.rule));
-        el.append(h("span", {class: "rule"}, "Das kommt auf dieser Etappe noch einmal."));
+        if (opts.again !== false) el.append(h("span", {class: "rule"}, "Das kommt bei der letzten Kontrolle noch einmal."));
       }
-      const next = h("button", {class: "btn", onclick: () => resolve({ok})}, ok ? "Weiterlaufen" : "Nächster Versuch");
+      if (ok && opts.auto) { fb.replaceChildren(el); setTimeout(() => resolve({ok}), 750); return; }
+      const next = h("button", {class: "btn", onclick: () => resolve({ok})}, "Weiter");
       const say = "speechSynthesis" in window ? h("button", {class: "btn ghost", onclick: () => speak(sol)}, "Anhören") : null;
       fb.replaceChildren(el, h("div", {class: "row"}, next, say));
       next.focus();
     };
 
     const kids = [
-      h("div", {class: "qhead"}, h("span", {}, opts.title || "Schranke"),
+      h("div", {class: "qhead"}, h("b", {}, opts.title || "Schranke"),
         h("span", {}, "Unit " + it.u + (it.kind === "g" ? ", Grammatik" : ", Wortschatz") + (opts.review ? ", Wiederholung" : ""))),
       h("div", {class: "qask"}, ASK[type])
     ];

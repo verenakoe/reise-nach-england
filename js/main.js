@@ -1,4 +1,4 @@
-// Zusammenbau: Reisekarte, Etappenablauf, Schranken, Spielstand.
+// Zusammenbau: Reisekarte, Reiseladen, Etappenablauf, Schranken, Spielstand.
 import {UNITS, START, STOPS, ITEMS, BYID, STAGES} from "./content.js";
 import {S, load, save, reset, exportCode, importCode, today} from "./save.js";
 import * as game from "./game.js";
@@ -10,8 +10,10 @@ const placeBefore = u => u === 1 ? START : STOPS[u - 2][0];
 
 load();
 game.setMuted(S.mute);
+game.setLook(S.look);
 
-let run = null;   // laufende Etappe: {idx, st, replay, queue, review:Set, total, gateNo, mistakes}
+// laufende Etappe: {idx, st, replay, plan: [{kind, items}], retry: [], review:Set, total, open, mistakes}
+let run = null;
 
 /* ---------- Reisekarte ---------- */
 const nextIdx = () => STAGES.findIndex(st => !S.done[st.id]);
@@ -47,9 +49,31 @@ function renderMap() {
       }))));
   }
   $("#route").replaceChildren(...lis);
+  renderShop();
 }
 
 $("#travel").addEventListener("click", () => { const i = nextIdx(); if (i >= 0) startStage(i, false); });
+
+/* ---------- Reiseladen ---------- */
+const JACKETS = [["#e9603f", "Rot", 0], ["#2f6fd0", "Blau", 30], ["#2ea05a", "Grün", 30], ["#8e44ad", "Lila", 45], ["#f2b632", "Gelb", 45], ["#17323a", "Nachtblau", 60]];
+const HATS = [["", "ohne Hut", 0], ["cap", "Kappe", 40], ["bobble", "Bommelmütze", 60], ["sun", "Sonnenhut", 60], ["bowler", "Melone", 120], ["crown", "Krone", 250]];
+function renderShop() {
+  const mk = (list, slot) => list.map(([id, name, price]) => {
+    const key = slot + ":" + id, owned = price === 0 || S.own[key], on = S.look[slot] === id;
+    return h("button", {class: "good" + (on ? " on" : ""), disabled: !owned && S.coins < price,
+      "aria-label": name + (on ? ", angezogen" : owned ? ", anziehen" : ", kaufen für " + price + " Münzen"),
+      onclick: () => {
+        if (!owned) { S.coins -= price; S.own[key] = 1; }
+        S.look[slot] = id; save(); game.setLook(S.look); renderMap();
+      }},
+      slot === "jacket" ? h("i", {style: "background:" + id}) : null, name, owned ? null : h("small", {}, price + " Münzen"));
+  });
+  $("#jackets").replaceChildren(...mk(JACKETS, "jacket"));
+  $("#hats").replaceChildren(...mk(HATS, "hat"));
+  const c = $("#avatar").getContext("2d");
+  c.clearRect(0, 0, 120, 130);
+  game.drawFigure(c, 60, 118, 1, .9, true, S.look, 1.9);
+}
 
 /* ---------- Spielstand sichern, laden, löschen ---------- */
 let boxMode = "";
@@ -69,13 +93,13 @@ $("#codeGo").addEventListener("click", async () => {
   if (boxMode === "exp") {
     try { await navigator.clipboard.writeText($("#code").value); $("#codeMsg").textContent = "Kopiert."; }
     catch (e) { $("#code").select(); $("#codeMsg").textContent = "Bitte den markierten Code selbst kopieren."; }
-  } else if (importCode($("#code").value)) { game.setMuted(S.mute); renderMap(); $("#codeMsg").textContent = "Spielstand geladen."; }
+  } else if (importCode($("#code").value)) { game.setMuted(S.mute); game.setLook(S.look); renderMap(); $("#codeMsg").textContent = "Spielstand geladen."; }
   else $("#codeMsg").textContent = "Der Code ist nicht gültig. Bitte vollständig einfügen.";
 });
 let resetArmed = 0;
 $("#resetBtn").addEventListener("click", e => {
   if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = "Wirklich alles löschen? Noch einmal tippen."; setTimeout(() => { e.target.textContent = "Neu beginnen"; }, 4000); return; }
-  resetArmed = 0; reset(); e.target.textContent = "Neu beginnen"; $("#saveBox").hidden = true; renderMap();
+  resetArmed = 0; reset(); game.setLook(S.look); e.target.textContent = "Neu beginnen"; $("#saveBox").hidden = true; renderMap();
 });
 
 /* ---------- Etappe ---------- */
@@ -87,6 +111,17 @@ function pickReview(idx) {
   return cand.map(it => [score(it), it]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
 }
 
+// Schranken planen: drei Wörter pro Wort-Schranke, zwei Aufgaben pro Grammatik-Schranke, gut gemischt.
+function planGates(items) {
+  const v = shuffle(items.filter(i => i.kind === "v")), g = shuffle(items.filter(i => i.kind === "g"));
+  const vg = [], gg = [];
+  for (let i = 0; i < v.length; i += 3) vg.push({kind: "v", items: v.slice(i, i + 3)});
+  for (let i = 0; i < g.length; i += 2) gg.push({kind: "g", items: g.slice(i, i + 2)});
+  const plan = [], every = gg.length ? Math.max(1, Math.round(vg.length / gg.length)) : 0;
+  vg.forEach((x, i) => { plan.push(x); if (every && (i + 1) % every === 0 && gg.length) plan.push(gg.shift()); });
+  return plan.concat(gg);
+}
+
 function startStage(idx, replay) {
   const st = STAGES[idx];
   let items;
@@ -96,19 +131,19 @@ function startStage(idx, replay) {
     if (!replay) { S.cur = {id: st.id, left: items.map(i => i.id)}; save(); }
   }
   const own = new Set(st.items.map(i => i.id));
-  run = {idx, st, replay, queue: shuffle(items.slice()), review: new Set(items.filter(i => !own.has(i.id)).map(i => i.id)),
-         total: items.length, gateNo: 0, mistakes: 0};
+  run = {idx, st, replay, plan: planGates(items), retry: [], review: new Set(items.filter(i => !own.has(i.id)).map(i => i.id)),
+         total: items.length, open: items.length, mistakes: 0};
   $("#map").hidden = true; $("#play").hidden = false; $("#panel").hidden = true; $("#quiz").hidden = true;
   const last = st.s === st.n - 1;
-  game.start({gates: run.queue.length, diff: Math.min(1, (st.u - 1) / 14 * .8 + st.s / st.n * .2), theme: STOPS[st.u - 1][1],
+  game.start({gates: run.plan.map(p => p.kind), diff: Math.min(1, (st.u - 1) / 14 * .8 + st.s / st.n * .2), theme: STOPS[st.u - 1][1],
     dest: last ? STOPS[st.u - 1][0] : "Rast " + (st.s + 1), coins: S.coins});
   hudProg();
   toast(placeBefore(st.u) + " nach " + STOPS[st.u - 1][0] + ", Etappe " + (st.s + 1));
 }
 
-function hudProg() { $("#prog").textContent = run.queue.length ? "Noch " + run.queue.length + (run.queue.length === 1 ? " Aufgabe" : " Aufgaben") : "Alles gelöst"; }
+function hudProg() { $("#prog").textContent = run.open ? "Noch " + run.open + (run.open === 1 ? " Aufgabe" : " Aufgaben") : "Alles gelöst"; }
 let toastT = 0;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3000); }
 
 function record(it, ok) {
   const a = S.items[it.id] || [0, 0, 0];
@@ -116,23 +151,58 @@ function record(it, ok) {
   if (ok && !run.replay && S.cur) S.cur.left = S.cur.left.filter(id => id !== it.id);
   S.coins = game.coins(); save();
 }
+const hint = () => {
+  if (game.coins() < 2) { toast("Für einen Tipp brauchst du 2 Münzen."); return false; }
+  game.addCoins(-2); return true;
+};
 
-// Eine Schranke: fragt, bis eine Antwort stimmt. Die letzte Kontrolle fragt, bis nichts mehr offen ist.
+// Schranke: fragt ihre Aufgaben der Reihe nach ab. Falsche wandern zur letzten Kontrolle.
+// Die letzte Kontrolle fragt, bis alles einmal richtig war.
 async function onGate(g) {
-  if (!run.queue.length) { toast(g.final ? "Alles richtig beantwortet. Freie Fahrt!" : "Freie Fahrt!"); return; }
-  if (!g.final) run.gateNo++;
-  const quiz = $("#quiz"); quiz.hidden = false;
-  while (run.queue.length) {
-    const it = run.queue.shift();
-    run.curItem = it;
-    const title = g.final ? "Letzte Kontrolle, noch " + (run.queue.length + 1) + " offen" : "Schranke " + run.gateNo;
-    const r = await ask(quiz, it, {title, review: run.review.has(it.id), onHint: () => {
-      if (game.coins() < 2) { toast("Für einen Tipp brauchst du 2 Münzen."); return false; }
-      game.addCoins(-2); return true;
-    }});
-    if (r.ok) { game.addCoins(3); record(it, true); hudProg(); if (!g.final) break; }
-    else { game.sfx.no(); run.mistakes++; run.queue.push(it); if (!g.final) game.loseHeart(); record(it, false); hudProg(); }
+  const quiz = $("#quiz");
+  if (!g.final) {
+    const spec = run.plan[g.idx]; if (!spec) return;
+    quiz.hidden = false;
+    for (let i = 0; i < spec.items.length; i++) {
+      const it = spec.items[i]; run.curItem = it;
+      const r = await ask(quiz, it, {title: (spec.kind === "g" ? "Grammatik" : "Wörter") + ", Aufgabe " + (i + 1) + " von " + spec.items.length,
+        review: run.review.has(it.id), onHint: hint, auto: true});
+      if (r.ok) { game.addCoins(4); run.open--; record(it, true); }
+      else { game.sfx.no(); run.mistakes++; run.retry.push(it); record(it, false); }
+      hudProg();
+    }
+  } else {
+    if (!run.retry.length) { toast("Alles richtig beantwortet. Freie Fahrt!"); return; }
+    quiz.hidden = false;
+    while (run.retry.length) {
+      const it = run.retry.shift(); run.curItem = it;
+      const r = await ask(quiz, it, {title: "Letzte Kontrolle, noch " + (run.retry.length + 1) + " offen", review: run.review.has(it.id), onHint: hint, auto: true});
+      if (r.ok) { game.addCoins(2); run.open--; record(it, true); }
+      else { game.sfx.no(); run.mistakes++; run.retry.push(it); record(it, false); }
+      hudProg();
+    }
   }
+  quiz.hidden = true; quiz.replaceChildren();
+}
+
+// Drei Strafpunkte: eine Extra-Aufgabe aus der Grammatik bis zur aktuellen Unit.
+async function onPenalty() {
+  const u = run.st.u, pool = ITEMS.filter(i => i.kind === "g" && i.u <= u);
+  const score = it => { const a = S.items[it.id] || [0, 0, 0]; return (a[1] - a[0]) + (it.u === u ? 1 : 0) + Math.random() * 3; };
+  const it = pool.map(i => [score(i), i]).sort((a, b) => b[0] - a[0])[0][1];
+  run.curItem = it;
+  const quiz = $("#quiz"); quiz.hidden = false;
+  const inStage = !run.replay && S.cur && S.cur.left.includes(it.id);
+  const r = await ask(quiz, it, {title: "Drei Strafpunkte: Extra-Aufgabe", again: false});
+  if (r.ok) {
+    game.addCoins(2);
+    if (inStage) {   // zählt dann auch für die Etappe
+      run.open--; run.retry = run.retry.filter(x => x !== it);
+      run.plan.forEach(p => { p.items = p.items.filter(x => x !== it); });
+    }
+    record(it, true);
+  } else { game.sfx.no(); record(it, false); }
+  hudProg();
   quiz.hidden = true; quiz.replaceChildren();
 }
 
@@ -143,13 +213,13 @@ function onFinish() {
   const ni = nextIdx();
   const head = veryLast ? "Welcome to London!" : last ? "Angekommen in " + STOPS[st.u - 1][0] : "Etappe geschafft";
   const kids = [h("h2", {}, head),
-    h("div", {class: "big"}, h("span", {}, r.total + " Aufgaben gelöst"), h("span", {}, r.mistakes + (r.mistakes === 1 ? " Fehler" : " Fehler")), h("span", {}, S.coins + " Münzen")),
+    h("div", {class: "big"}, h("span", {}, r.total + " Aufgaben gelöst"), h("span", {}, r.mistakes + " Fehler"), h("span", {}, S.coins + " Münzen")),
     h("p", {}, veryLast ? "Du bist von Innsbruck bis London gereist und hast alle 15 Units geschafft."
       : last ? "Unit " + st.u + " ist abgeschlossen. Weiter geht es nach " + STOPS[st.u][0] + "."
       : r.replay ? "Diese Etappe hattest du schon geschafft. Übung zählt trotzdem." : "Alle Aufgaben dieser Etappe waren mindestens einmal richtig. Die nächste Etappe ist frei.")];
   const row = h("div", {class: "row"});
   if (ni >= 0) row.append(h("button", {class: "btn", onclick: () => startStage(ni, false)}, "Weiterreisen"));
-  row.append(h("button", {class: "btn ghost", onclick: toMap}, "Zur Karte"));
+  row.append(h("button", {class: "btn ghost", onclick: toMap}, "Zur Karte und zum Laden"));
   kids.push(row);
   showPanel(kids);
 }
@@ -171,8 +241,11 @@ addEventListener("keydown", e => { if (e.code === "Escape" && run) pauseMenu(); 
 
 /* ---------- Engine anbinden ---------- */
 game.init($("#cv"), {
-  onHud: G => { $("#hearts").textContent = "♥".repeat(G.hearts) + "♡".repeat(3 - G.hearts); $("#coins").textContent = G.coins + " Münzen"; },
-  onGate, onFinish, onToast: toast
+  onHud: G => {
+    $("#pen").replaceChildren("Strafpunkte ", h("b", {}, "●".repeat(Math.min(3, G.pen)) + "○".repeat(Math.max(0, 3 - G.pen))));
+    $("#coins").textContent = G.coins + " Münzen";
+  },
+  onGate, onPenalty, onFinish, onToast: toast
 });
 document.querySelectorAll(".touch button").forEach(b => {
   const k = b.dataset.k, on = e => { e.preventDefault(); game.press(k, true); }, off = e => { e.preventDefault(); game.press(k, false); };

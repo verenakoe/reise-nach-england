@@ -27,6 +27,15 @@
     <p class="how">Steuerung: Pfeiltasten oder A und D zum Laufen, Leertaste zum Springen. Am Tablet erscheinen Tasten am Bildschirm.</p>
   </section>
 
+  <section class="card shop" aria-label="Reiseladen">
+    <div class="shophead">
+      <canvas id="avatar" width="120" height="130" aria-hidden="true"></canvas>
+      <div><h2>Reiseladen</h2><p class="how">Münzen gibt es für richtige Antworten und auf der Strecke. Du brauchst sie für Tickets, Tipps und hier im Laden.</p></div>
+    </div>
+    <h3>Jacke</h3><div class="goods" id="jackets"></div>
+    <h3>Hut</h3><div class="goods" id="hats"></div>
+  </section>
+
   <ol class="route" id="route"></ol>
 
   <footer class="foot">
@@ -50,7 +59,7 @@
     <canvas id="cv" width="960" height="540" aria-label="Spielfeld"></canvas>
     <div class="hud">
       <button class="hbtn" id="pauseBtn">Pause</button>
-      <span id="hearts" aria-label="Herzen"></span>
+      <span class="pill" id="pen"></span>
       <span class="pill" id="coins"></span>
       <span class="pill" id="prog"></span>
     </div>

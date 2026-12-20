@@ -6,11 +6,16 @@ An jeder Schranke wartet eine Aufgabe (Wortschatz oder Grammatik).
 ## Regeln
 
 - 15 Units, eine pro Reiseziel. Jede Unit hat 3 bis 6 Etappen mit rund 10 Wörtern und 3 bis 4 Grammatikaufgaben.
-- Eine Etappe ist erst geschafft, wenn jede ihrer Aufgaben mindestens einmal richtig beantwortet wurde.
-  Falsch beantwortete Aufgaben kommen später in der Etappe wieder, spätestens bei der letzten Kontrolle.
-- Die nächste Etappe öffnet erst danach. Einstieg ist nur bei Unit 1.
-- Ab der zweiten Etappe kommen pro Etappe 3 Wiederholungsaufgaben aus früheren Etappen dazu.
-- Der Spielstand wird nach jeder Schranke im Browser gespeichert (localStorage).
+- Schranken: an einer Wort-Schranke kommen drei Wörter am Stück, an einer Grammatik-Schranke zwei Aufgaben.
+- Falsch beantwortete Aufgaben kommen bei der letzten Kontrolle vor dem Ortsschild wieder.
+  Eine Etappe ist erst geschafft, wenn jede Aufgabe mindestens einmal richtig war. Erst dann öffnet die nächste.
+- Einstieg ist nur bei Unit 1. Ab der zweiten Etappe kommen 3 Wiederholungsaufgaben aus früheren Etappen dazu.
+- Strafpunkte statt Leben: Treffer und Stürze geben einen Strafpunkt. Bei drei folgt eine Extra-Aufgabe aus der Grammatik.
+- Strecke: Gräben, Kisten, Schwebebalken, Lifte, Sprungfedern, Tunnel, Koffer und Vögel.
+  Sondermünzen machen groß (Kisten und Koffer fliegen weg) oder klein (passt durch Tunnel, springt höher).
+- Fahrten mit Auto, Zug oder Bus kosten ein Ticket (5 Münzen).
+- Münzen gibt es vor allem für richtige Antworten. Ausgeben: Tickets, Tipps, Jacken und Hüte im Reiseladen.
+- Der Spielstand wird nach jeder Aufgabe im Browser gespeichert (localStorage).
   Für einen Gerätewechsel gibt es auf der Karte "Spielstand sichern" und "Spielstand laden".
 
 ## Starten
@@ -31,7 +36,7 @@ Online über GitHub Pages: im Repository unter Settings, Pages als Quelle "Deplo
 
 - `index.html`, `css/style.css`: Karte und Oberfläche
 - `js/content.js`: alle Wörter, Grammatikaufgaben, Reiseroute, Aufteilung in Etappen
-- `js/level.js`: Streckenbau (Gräben, Kisten, Plattformen, Gegner, Schranken)
+- `js/level.js`: Streckenbau (Hindernisse, Sondermünzen, Fahrten, Schranken)
 - `js/game.js`: Engine (Bewegung, Kollision, Zeichnen, Ton)
 - `js/quiz.js`: Aufgaben anzeigen und prüfen
 - `js/save.js`: Spielstand
