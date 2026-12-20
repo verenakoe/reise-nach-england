@@ -1,5 +1,8 @@
 // Jump-'n'-Run-Engine: Bewegung, Kollision, Zeichnen. Aufgaben und Spielstand liegen in main.js.
-import {buildLevel, W, H, GY} from "./level.js";
+import {buildLevel, H, GY} from "./level.js";
+
+// Sichtfenster in Spielpunkten. Passt sich an den Bildschirm an: kleine Bildschirme zeigen einen kleineren Ausschnitt, dafür größer.
+let W = 960, VH = 540, SC = 1, camY = 0, lastCW = 0, lastCH = 0;
 
 let cv, ctx, cb = {};
 let L = null, P = null, G = {pen: 0, coins: 0};
@@ -53,7 +56,19 @@ export function init(canvas, callbacks) {
   });
   addEventListener("keyup", e => { set(e.code, false); });
   addEventListener("blur", clearKeys);
+  addEventListener("resize", resize);
   requestAnimationFrame(loop);
+}
+function resize() {
+  const cw = cv.clientWidth, ch = cv.clientHeight;
+  if (!cw || !ch) return;
+  lastCW = cw; lastCH = ch;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  VH = Math.max(380, Math.min(540, ch));
+  VH = Math.min(540, Math.max(VH, 460 * ch / cw));   // im Hochformat nicht zu schmal werden
+  W = VH * cw / ch;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  SC = cv.height / VH;
 }
 export function press(name, v) {
   if (name === "jump") { if (v && !keys.jump) jumpBuf = .12; keys.jump = v; }
@@ -67,7 +82,7 @@ export function start(cfg) {
   L = buildLevel(cfg.gates, cfg.diff, cfg.theme);
   L.theme = THEMES[cfg.theme] || THEMES.hills; L.dest = cfg.dest;
   G = {pen: 0, coins: cfg.coins || 0};
-  safe = 80; camX = 0; clearKeys();
+  safe = 80; camX = 0; resize(); camY = H - VH; clearKeys();
   P = {x: 80, y: GY - 54, w: 30, h: 54, vx: 0, vy: 0, ground: true, on: null, face: 1, inv: 0, coy: 0, walk: 0, scale: 1, pow: 0, ride: null};
   state = "run"; hud();
 }
@@ -214,7 +229,9 @@ function step(dt) {
     }
   }
   if (P.x > L.finishX && state === "run") { state = "done"; sfx.win(); cb.onFinish(); }
-  camX = Math.max(0, Math.min(L.length - W, P.x - (riding ? 240 : 330)));
+  camX = Math.max(0, Math.min(L.length - W, P.x - W * (riding ? .25 : .34)));
+  const ty = Math.max(0, Math.min(H - VH, P.y - 90));
+  camY += (ty - camY) * Math.min(1, dt * 6);
 }
 
 function loop(t) {
@@ -249,7 +266,7 @@ function drawFar(th) {
   g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "rgba(255,255,255,.75)";
-  for (let i = -1; i < 6; i++) {
+  for (let i = -1; i < Math.ceil(W / 260) + 1; i++) {
     const cx = i * 260 - (camX * .08) % 260 + hash(i) * 80, cy = 60 + hash(i + 9) * 90;
     ctx.beginPath(); ctx.ellipse(cx, cy, 46, 16, 0, 0, 7); ctx.ellipse(cx + 30, cy - 10, 30, 16, 0, 0, 7); ctx.ellipse(cx - 28, cy - 6, 26, 13, 0, 0, 7); ctx.fill();
   }
@@ -486,4 +503,8 @@ function drawWorld(th) {
   ctx.restore();
 }
 
-function draw() { drawFar(L.theme); drawWorld(L.theme); }
+function draw() {
+  if (cv.clientWidth !== lastCW || cv.clientHeight !== lastCH) resize();
+  ctx.setTransform(SC, 0, 0, SC, 0, -camY * SC);
+  drawFar(L.theme); drawWorld(L.theme);
+}

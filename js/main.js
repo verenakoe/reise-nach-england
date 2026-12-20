@@ -253,5 +253,11 @@ document.querySelectorAll(".touch button").forEach(b => {
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
 
+// Am Handy verdeckt die Tastatur den unteren Teil: Aufgaben-Fenster auf den sichtbaren Bereich legen.
+if (window.visualViewport) {
+  const fit = () => { for (const id of ["#quiz", "#panel"]) { const e = $(id); e.style.height = visualViewport.height + "px"; e.style.top = visualViewport.offsetTop + "px"; } };
+  visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); fit();
+}
+
 renderMap();
 if (new URLSearchParams(location.search).has("debug")) window.__game = {game, S, get run() { return run; }};

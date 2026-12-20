@@ -57,10 +57,10 @@ button{cursor:pointer}
 #saveBox textarea{width:100%;border-radius:10px;border:2px solid var(--paper-2);background:var(--paper);color:var(--ink);padding:8px;font-family:ui-monospace,monospace;font-size:13px}
 
 /* ---------- Spiel ---------- */
-#play{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-.stage{position:relative;width:min(100vw, calc(100vh * 16 / 9));width:min(100vw, calc(100dvh * 16 / 9));aspect-ratio:16/9;overflow:hidden}
+#play{position:fixed;inset:0;background:var(--night);display:flex;flex-direction:column}
+.stage{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
 #cv{display:block;width:100%;height:100%}
-.hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;gap:10px;align-items:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(13px,2.2vw,20px)}
+.hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(14px,2.2vw,20px)}
 .hud > *{pointer-events:auto}
 .hbtn{border:0;border-radius:10px;background:rgba(18,48,58,.85);color:#fff;padding:6px 12px;font:inherit}
 #pen b{color:var(--red);letter-spacing:2px}
@@ -82,8 +82,42 @@ button{cursor:pointer}
 .touch button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(18,48,58,.55);color:#fff;font-size:26px;font-family:var(--display);font-weight:800}
 .touch .jump{width:96px;height:96px;font-size:18px}
 @media (pointer:coarse){.touch{display:flex}}
+.touch{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom))}
 
-.over{position:fixed;inset:0;background:rgba(10,28,34,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+/* Hochformat: Spielfeld oben, Tasten darunter */
+@media (orientation:portrait){
+  .stage{flex:0 0 58%}
+  .stage .touch{position:fixed;top:58%;bottom:0;align-items:center;padding-top:10px}
+  .touch button{width:86px;height:86px}
+  .touch .jump{width:116px;height:116px;font-size:20px}
+}
+
+/* Niedrige Bildschirme (Handy quer, auch mit Tastatur): Aufgabe kompakt und oben */
+@media (max-height:520px){
+  .over{align-items:flex-start;padding:6px}
+  .qcard,.pcard{padding:10px 12px;gap:6px;border-radius:14px;width:min(720px,100%)}
+  .qhead{font-size:13px}
+  .qask{font-size:14px;line-height:1.2}
+  .q{font-size:22px}
+  .qcard input[type=text]{padding:7px 12px;font-size:18px}
+  .qcard .btn{padding:8px 12px;font-size:16px}
+  .tile{padding:5px 10px;font-size:17px}
+  .tiles{min-height:38px}
+  .fb{padding:8px 10px;gap:2px}
+  .fbh{font-size:17px}
+  .sol{font-size:17px}
+  .rule{font-size:14px;line-height:1.25}
+  .fbwrap{gap:6px}
+  .pcard h2{font-size:24px}
+}
+@media (max-height:330px){
+  .qask{display:none}
+  .q{font-size:20px}
+  .qcard{gap:4px;padding:8px 12px}
+}
+@media (max-width:600px){.over{align-items:flex-start}}
+
+.over{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(10,28,34,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
 .qcard,.pcard{background:var(--paper);border-radius:18px;padding:18px;width:min(620px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 .qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
 .qask{color:var(--ink-soft)}

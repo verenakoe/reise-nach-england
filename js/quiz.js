@@ -73,11 +73,11 @@ export function ask(root, it, opts = {}) {
         if (it.rule) el.append(h("span", {class: "rule"}, "Regel: " + it.rule));
         if (opts.again !== false) el.append(h("span", {class: "rule"}, "Das kommt bei der letzten Kontrolle noch einmal."));
       }
-      if (ok && opts.auto) { fb.replaceChildren(el); setTimeout(() => resolve({ok}), 750); return; }
+      if (ok && opts.auto) { fb.replaceChildren(el); el.scrollIntoView({block: "nearest"}); setTimeout(() => resolve({ok}), 750); return; }
       const next = h("button", {class: "btn", onclick: () => resolve({ok})}, "Weiter");
       const say = "speechSynthesis" in window ? h("button", {class: "btn ghost", onclick: () => speak(sol)}, "Anhören") : null;
       fb.replaceChildren(el, h("div", {class: "row"}, next, say));
-      next.focus();
+      next.focus(); next.scrollIntoView({block: "nearest"});
     };
 
     const kids = [
