@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reise nach England</title>
+<meta name="description" content="Jump-'n'-Run-Lernspiel: von Innsbruck nach London. An jeder Schranke wartet eine Englisch-Aufgabe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="map">
+  <header class="top">
+    <h1>Reise nach England</h1>
+    <p>Lauf und spring von Innsbruck bis London. An jeder Schranke wartet eine Englisch-Aufgabe.</p>
+  </header>
+
+  <section class="card">
+    <div class="facts">
+      <span>Münzen <b id="mCoins">0</b></span>
+      <span>Etappen <b id="mStages">0</b></span>
+      <span>Aufgaben gelöst <b id="mItems">0</b></span>
+    </div>
+    <button class="btn big" id="travel"><span id="travelT">Reise starten</span><small id="travelS"></small></button>
+    <p class="how">Steuerung: Pfeiltasten oder A und D zum Laufen, Leertaste zum Springen. Am Tablet erscheinen Tasten am Bildschirm.</p>
+  </section>
+
+  <ol class="route" id="route"></ol>
+
+  <footer class="foot">
+    <p>Der Spielstand wird automatisch in diesem Browser gespeichert, nach jeder Schranke.</p>
+    <div class="row">
+      <button class="btn ghost" id="expBtn">Spielstand sichern</button>
+      <button class="btn ghost" id="impBtn">Spielstand laden</button>
+      <button class="btn ghost" id="resetBtn">Neu beginnen</button>
+    </div>
+    <div id="saveBox" hidden>
+      <label for="code" id="codeLab"></label>
+      <textarea id="code" rows="4" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="codeGo"></button><span id="codeMsg" role="status"></span></div>
+    </div>
+    <p>Inoffizielles Übungsspiel zum Englischbuch der 1. Klasse. Wörter und Aufgaben sind eigene Inhalte und können von der Wordlist im Schulbuch abweichen.</p>
+  </footer>
+</main>
+
+<div id="play" hidden>
+  <div class="stage">
+    <canvas id="cv" width="960" height="540" aria-label="Spielfeld"></canvas>
+    <div class="hud">
+      <button class="hbtn" id="pauseBtn">Pause</button>
+      <span id="hearts" aria-label="Herzen"></span>
+      <span class="pill" id="coins"></span>
+      <span class="pill" id="prog"></span>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <div class="touch" aria-hidden="true">
+      <div><button data-k="left">◀</button><button data-k="right">▶</button></div>
+      <button data-k="jump" class="jump">Sprung</button>
+    </div>
+  </div>
+  <div id="quiz" class="over" hidden></div>
+  <div id="panel" class="over" hidden></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
