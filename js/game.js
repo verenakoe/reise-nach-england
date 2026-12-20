@@ -65,7 +65,7 @@ function resize() {
   lastCW = cw; lastCH = ch;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   VH = Math.max(380, Math.min(540, ch));
-  VH = Math.min(540, Math.max(VH, 460 * ch / cw));   // im Hochformat nicht zu schmal werden
+  VH = Math.min(540, Math.max(VH, 350 * ch / cw));   // im Hochformat nicht zu schmal werden
   W = VH * cw / ch;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   SC = cv.height / VH;
@@ -82,7 +82,7 @@ export function start(cfg) {
   L = buildLevel(cfg.gates, cfg.diff, cfg.theme);
   L.theme = THEMES[cfg.theme] || THEMES.hills; L.dest = cfg.dest;
   G = {pen: 0, coins: cfg.coins || 0};
-  safe = 80; camX = 0; resize(); camY = H - VH; clearKeys();
+  safe = 80; camX = 0; resize(); camY = Math.max(0, H - VH - 45); clearKeys();
   P = {x: 80, y: GY - 54, w: 30, h: 54, vx: 0, vy: 0, ground: true, on: null, face: 1, inv: 0, coy: 0, walk: 0, scale: 1, pow: 0, ride: null};
   state = "run"; hud();
 }
@@ -229,8 +229,8 @@ function step(dt) {
     }
   }
   if (P.x > L.finishX && state === "run") { state = "done"; sfx.win(); cb.onFinish(); }
-  camX = Math.max(0, Math.min(L.length - W, P.x - W * (riding ? .25 : .34)));
-  const ty = Math.max(0, Math.min(H - VH, P.y - 90));
+  camX = Math.max(0, Math.min(L.length - W, P.x - W * (riding ? .2 : W < 600 ? .24 : .34)));
+  const ty = Math.max(0, Math.min(Math.max(0, H - VH - 45), P.y - 90));
   camY += (ty - camY) * Math.min(1, dt * 6);
 }
 

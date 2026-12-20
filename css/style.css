@@ -86,10 +86,10 @@ button{cursor:pointer}
 
 /* Hochformat: Spielfeld oben, Tasten darunter */
 @media (orientation:portrait){
-  .stage{flex:0 0 58%}
-  .stage .touch{position:fixed;top:58%;bottom:0;align-items:center;padding-top:10px}
-  .touch button{width:86px;height:86px}
-  .touch .jump{width:116px;height:116px;font-size:20px}
+  .stage{flex:0 0 64%}
+  .stage .touch{position:fixed;top:64%;bottom:0;align-items:center;padding-top:10px}
+  .touch button{width:80px;height:80px}
+  .touch .jump{width:104px;height:104px;font-size:19px}
 }
 
 /* Niedrige Bildschirme (Handy quer, auch mit Tastatur): Aufgabe kompakt und oben */
