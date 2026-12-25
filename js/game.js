@@ -206,7 +206,7 @@ function step(dt) {
     }
   }
   if (state !== "run") return;
-  if (P.y > H + 120) { hurt(true); if (state !== "run") return; }
+  if (P.y > H + 120) { hurt(true); return; }   // nach dem Sturz ist die Fahrt vorbei, der Rest des Schritts gilt nicht mehr
 
   // Auto, Zug oder Bus: einsteigen kostet ein Ticket
   if (riding) {

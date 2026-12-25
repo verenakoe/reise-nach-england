@@ -132,7 +132,7 @@ button{cursor:pointer}
 }
 @media (max-width:600px){.over{align-items:flex-start}}
 
-.over{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(10,28,34,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.over{z-index:20;position:fixed;left:0;right:0;top:0;height:100%;background:rgba(10,28,34,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
 .qcard,.pcard{background:var(--paper);border-radius:18px;padding:18px;width:min(620px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 .qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
 .qask{color:var(--ink-soft)}
