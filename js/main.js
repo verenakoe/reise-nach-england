@@ -9,7 +9,14 @@ const $ = s => document.querySelector(s);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const placeBefore = u => u === 1 ? START : STOPS[u - 2][0];
 
-const fixLook = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look); game.setLook(S.look); };
+const fixLook = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look); game.setLook(S.look); syncContent(); };
+// Inhalt der Units 1 bis 4 wurde an das Buch angepasst: Etappen mit neuen, noch nie richtig beantworteten Aufgaben gelten wieder als offen.
+function syncContent() {
+  if (S.cv === 2) return;
+  for (const st of STAGES) if (st.u <= 4 && S.done[st.id] && st.items.some(i => !(S.items[i.id] || [0])[0])) delete S.done[st.id];
+  if (S.cur && +S.cur.id.split(".")[0] <= 4) S.cur = null;
+  S.cv = 2; save();
+}
 load();
 game.setMuted(S.mute);
 fixLook();
@@ -172,10 +179,11 @@ function planGates(items) {
 
 function startStage(idx, replay) {
   const st = STAGES[idx];
-  let items;
-  if (!replay && S.cur && S.cur.id === st.id && S.cur.left.length) items = S.cur.left.map(id => BYID[id]).filter(Boolean);
-  else {
-    items = st.items.concat(replay ? [] : pickReview(idx));
+  let items = !replay && S.cur && S.cur.id === st.id ? S.cur.left.map(id => BYID[id]).filter(Boolean) : [];
+  if (!items.length) {
+    // Was in dieser Etappe schon einmal richtig war, muss nicht noch einmal sein (wichtig nach Änderungen am Inhalt).
+    const todo = st.items.filter(i => !(S.items[i.id] || [0])[0]);
+    items = (replay || !todo.length ? st.items : todo).concat(replay ? [] : pickReview(idx));
     if (!replay) { S.cur = {id: st.id, left: items.map(i => i.id)}; save(); }
   }
   const own = new Set(st.items.map(i => i.id));
