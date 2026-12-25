@@ -153,3 +153,5 @@ button{cursor:pointer}
 .rule{font-size:15px}
 .pcard h2{font-size:32px}
 .pcard .big{font-family:var(--display);font-size:20px;display:flex;gap:6px 22px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+
+a.btn{text-decoration:none;display:block}

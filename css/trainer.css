@@ -1,0 +1,35 @@
+/* Vokabeltrainer: nutzt die Farben und Karten der Reise. */
+body{height:auto;min-height:100%}
+.back{color:var(--yellow);font-family:var(--display);font-weight:800;text-decoration:none;align-self:flex-start;padding:6px 0}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2{font-size:21px}
+.btn.sm{padding:7px 12px;font-size:15px}
+#units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.unit span{min-width:0;overflow-wrap:anywhere;font-size:15px}
+body.inround .top p,body.inround .top h1{display:none}
+.unit{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:9px 11px;cursor:pointer}
+.unit:has(input:checked){background:var(--yellow)}
+.unit:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.unit input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.unit b{font-family:var(--display);display:block;line-height:1.15}
+.unit small{color:var(--ink-soft);font-size:13.5px;display:block}
+.unit:has(input:checked) small{color:var(--ink)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px 12px;font-weight:700;text-align:left}
+.seg button small{display:block;font-weight:400;font-size:13.5px;color:var(--ink-soft)}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg button[aria-checked=true] small{color:#d6e2e4}
+#round{display:flex;flex-direction:column;gap:14px}
+#round .qcard,#round .pcard{width:100%;max-height:none}
+.bar{height:12px;background:#2c4f5a;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);transition:width .25s}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--paper);font-size:15px}
+.rtop button{background:none;border:0;color:var(--yellow);font-family:var(--display);font-weight:800;padding:6px 0}
+.opts{display:grid;gap:8px}
+.opts button{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:11px 14px;font-size:18px;text-align:left}
+.opts button.right{background:#d9f0e6;border-color:var(--green)}
+.opts button.wrong{background:#f8d9d2;border-color:var(--red)}
+.miss{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.miss li{background:#fff;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.miss li b{font-family:var(--display)}
+.score{font-family:var(--display);font-weight:800;font-size:34px}

@@ -18,6 +18,12 @@ An jeder Schranke wartet eine Aufgabe (Wortschatz oder Grammatik).
 - Der Spielstand wird nach jeder Aufgabe im Browser gespeichert (localStorage).
   Für einen Gerätewechsel gibt es auf der Karte "Spielstand sichern" und "Spielstand laden".
 
+## Vokabeltrainer
+
+`trainer.html` fragt nur Wörter ab, ohne Strecke. Units sind frei wählbar. Richtungen: Deutsch nach Englisch (tippen),
+Englisch nach Deutsch (auswählen), Hören und schreiben. Ein Wort gilt als sicher, wenn es zweimal hintereinander richtig
+getippt wurde. Der Trainer speichert getrennt vom Spielstand der Reise.
+
 ## Starten
 
 Das Spiel besteht nur aus statischen Dateien, ohne Build-Schritt.
@@ -36,6 +42,7 @@ Online über GitHub Pages: im Repository unter Settings, Pages als Quelle "Deplo
 
 - `index.html`, `css/style.css`: Karte und Oberfläche
 - `js/content.js`: alle Wörter, Grammatikaufgaben, Reiseroute, Aufteilung in Etappen
+- `trainer.html`, `css/trainer.css`, `js/trainer.js`: Vokabeltrainer
 - `js/level.js`: Streckenbau (Hindernisse, Sondermünzen, Fahrten, Schranken)
 - `js/game.js`: Engine (Bewegung, Kollision, Zeichnen, Ton)
 - `js/figure.js`: Spielfigur zeichnen, Figurenauswahl, Waren im Reiseladen

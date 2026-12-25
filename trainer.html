@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vokabeltrainer · Reise nach England</title>
+<meta name="description" content="Vokabeltrainer zum Englischbuch der 1. Klasse: Units auswählen und Wörter üben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/trainer.css">
+</head>
+<body>
+<main id="map">
+  <header class="top">
+    <a class="back" href="./">← Zur Reise</a>
+    <h1>Vokabeltrainer</h1>
+    <p>Wähl die Units aus, die du üben willst. Hier gibt es keine Strecke, nur Wörter.</p>
+  </header>
+
+  <section class="card" id="setup">
+    <div class="shead">
+      <h2>Units</h2>
+      <div class="row">
+        <button class="btn ghost sm" id="selAll">Alle</button>
+        <button class="btn ghost sm" id="selNone">Keine</button>
+      </div>
+    </div>
+    <div id="units" role="group" aria-label="Units auswählen"></div>
+
+    <h2>So wird gefragt</h2>
+    <div class="seg" id="mode" role="radiogroup" aria-label="Richtung"></div>
+
+    <h2>Welche Wörter</h2>
+    <div class="seg" id="which" role="radiogroup" aria-label="Welche Wörter"></div>
+
+    <h2>Länge der Runde</h2>
+    <div class="seg" id="len" role="radiogroup" aria-label="Länge der Runde"></div>
+
+    <button class="btn big" id="go"><span>Runde starten</span><small id="goS"></small></button>
+    <p class="how">Ein Wort gilt als sicher, wenn du es zweimal hintereinander richtig geschrieben hast. Der Trainer merkt sich das in diesem Browser. Der Spielstand der Reise bleibt davon unberührt.</p>
+  </section>
+
+  <section id="round" hidden></section>
+</main>
+<script type="module" src="js/trainer.js"></script>
+</body>
+</html>
