@@ -36,7 +36,7 @@ export function judge(it, given) {
   const g = norm(given);
   if (!g) return {ok: false, note: ""};
   for (const a of it.en) if (norm(a) === g) {
-    if (it.cap && given.trim()[0] !== it.en[0][0]) return {ok: false, note: "Das Wort stimmt, aber Wochentage und Monate schreibt man groß."};
+    if (it.cap && given.trim()[0] !== it.en[0][0]) return {ok: false, note: "Das Wort stimmt, aber man schreibt es groß."};
     return {ok: true, note: ""};
   }
   const t = norm(it.en[0]), d = lev(g, t);

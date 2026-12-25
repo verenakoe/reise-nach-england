@@ -10,12 +10,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const placeBefore = u => u === 1 ? START : STOPS[u - 2][0];
 
 const fixLook = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look); game.setLook(S.look); syncContent(); };
-// Inhalt der Units 1 bis 9 wurde an das Buch angepasst: Etappen mit neuen, noch nie richtig beantworteten Aufgaben gelten wieder als offen.
+// Inhalt der Units 1 bis 13 wurde an das Buch angepasst: Etappen mit neuen, noch nie richtig beantworteten Aufgaben gelten wieder als offen.
 function syncContent() {
-  if (S.cv === 3) return;
-  for (const st of STAGES) if (st.u <= 9 && S.done[st.id] && st.items.some(i => !(S.items[i.id] || [0])[0])) delete S.done[st.id];
-  if (S.cur && +S.cur.id.split(".")[0] <= 9) S.cur = null;
-  S.cv = 3; save();
+  if (S.cv === 4) return;
+  for (const st of STAGES) if (st.u <= 13 && S.done[st.id] && st.items.some(i => !(S.items[i.id] || [0])[0])) delete S.done[st.id];
+  if (S.cur && +S.cur.id.split(".")[0] <= 13) S.cur = null;
+  S.cv = 4; save();
 }
 load();
 game.setMuted(S.mute);
