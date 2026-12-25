@@ -38,6 +38,7 @@ Online über GitHub Pages: im Repository unter Settings, Pages als Quelle "Deplo
 - `js/content.js`: alle Wörter, Grammatikaufgaben, Reiseroute, Aufteilung in Etappen
 - `js/level.js`: Streckenbau (Hindernisse, Sondermünzen, Fahrten, Schranken)
 - `js/game.js`: Engine (Bewegung, Kollision, Zeichnen, Ton)
+- `js/figure.js`: Spielfigur zeichnen, Figurenauswahl, Waren im Reiseladen
 - `js/quiz.js`: Aufgaben anzeigen und prüfen
 - `js/save.js`: Spielstand
 - `js/main.js`: Ablauf

@@ -1,5 +1,6 @@
 // Jump-'n'-Run-Engine: Bewegung, Kollision, Zeichnen. Aufgaben und Spielstand liegen in main.js.
 import {buildLevel, H, GY} from "./level.js";
+import {drawFigure, DEFAULT_LOOK} from "./figure.js";
 
 // Sichtfenster in Spielpunkten. Passt sich an den Bildschirm an: kleine Bildschirme zeigen einen kleineren Ausschnitt, dafür größer.
 let W = 960, VH = 540, SC = 1, camY = 0, lastCW = 0, lastCH = 0;
@@ -8,7 +9,7 @@ let cv, ctx, cb = {};
 let L = null, P = null, G = {pen: 0, coins: 0};
 let state = "idle";            // idle | run | quiz | paused | done
 let safe = 80, camX = 0, time = 0, last = 0, acc = 0, jumpBuf = 0;
-let look = {jacket: "#e9603f", hat: ""};
+let look = DEFAULT_LOOK;
 const keys = {left: false, right: false, jump: false};
 const STEP = 1 / 120, TICKET = 5;
 
@@ -345,7 +346,7 @@ function drawVehicle(type, x, y, withRider) {
   const w = 110, h = 62, wob = withRider ? Math.sin(time * 30) * 1 : 0;
   ctx.save(); ctx.translate(x, y + wob);
   const wheel = (wx, r) => { ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(wx, h - r + 2, r, 0, 7); ctx.fill(); ctx.fillStyle = "#bbb"; ctx.beginPath(); ctx.arc(wx, h - r + 2, r * .4, 0, 7); ctx.fill(); };
-  const face = (fx, fy) => { if (!withRider) return; ctx.fillStyle = "#6b4226"; ctx.beginPath(); ctx.arc(fx - 3, fy - 2, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#f3c9a5"; ctx.beginPath(); ctx.arc(fx, fy, 7.5, 0, 7); ctx.fill(); ctx.fillStyle = "#17323a"; ctx.beginPath(); ctx.arc(fx + 3, fy - 1, 1.5, 0, 7); ctx.fill(); };
+  const face = (fx, fy) => { if (!withRider) return; ctx.fillStyle = look.hair; ctx.beginPath(); ctx.arc(fx - 3, fy - 2, 9, 0, 7); ctx.fill(); ctx.fillStyle = look.skin; ctx.beginPath(); ctx.arc(fx, fy, 7.5, 0, 7); ctx.fill(); ctx.fillStyle = "#17323a"; ctx.beginPath(); ctx.arc(fx + 3, fy - 1, 1.5, 0, 7); ctx.fill(); };
   if (type === "car") {
     ctx.fillStyle = "#2a9d8f"; roundRect(ctx, 0, 24, w, 28, 10); ctx.fill();
     roundRect(ctx, 20, 2, 62, 30, 12); ctx.fill();
@@ -368,30 +369,6 @@ function drawVehicle(type, x, y, withRider) {
     wheel(22, 10); wheel(w - 22, 10);
   }
   ctx.restore();
-}
-
-// Figur zeichnen. Auch für die Vorschau im Reiseladen. (cx, footY) ist der Punkt zwischen den Füßen.
-export function drawFigure(c, cx, footY, f, walk, ground, lk, s) {
-  c.save(); c.translate(cx, footY); c.scale(s, s);
-  const y = -54, sw = ground ? Math.sin(walk) * 9 : 7;
-  c.lineCap = "round";
-  c.strokeStyle = "#2c4a7c"; c.lineWidth = 8;
-  c.beginPath(); c.moveTo(-5, y + 38); c.lineTo(-5 + sw, y + 51); c.moveTo(5, y + 38); c.lineTo(5 - sw, y + 51); c.stroke();
-  c.fillStyle = "#1f8a8a"; roundRect(c, -f * 20 - 7, y + 18, 14, 22, 5); c.fill();
-  c.fillStyle = lk.jacket; roundRect(c, -12, y + 16, 24, 26, 8); c.fill();
-  c.strokeStyle = lk.jacket; c.lineWidth = 7;
-  c.beginPath(); c.moveTo(f * 4, y + 24); c.lineTo(f * 4 - sw * .7 * f, y + 36); c.stroke();
-  c.fillStyle = "#6b4226"; c.beginPath(); c.arc(-f * 2, y + 9, 12, 0, 7); c.fill();
-  c.beginPath(); c.ellipse(-f * 14, y + 14 + (ground ? Math.sin(walk * 2) * 1.5 : -3), 5, 10, f * .5, 0, 7); c.fill();
-  c.fillStyle = "#f3c9a5"; c.beginPath(); c.arc(f * 2, y + 11, 9.5, 0, 7); c.fill();
-  c.fillStyle = "#17323a"; c.beginPath(); c.arc(f * 6, y + 10, 1.8, 0, 7); c.fill();
-  const hx = -f * 1, hy = y + 1;
-  if (lk.hat === "cap") { c.fillStyle = "#2c4a7c"; c.beginPath(); c.arc(hx, hy + 2, 12, Math.PI, 0); c.fill(); c.fillRect(hx + (f > 0 ? 0 : -18), hy, 18, 4); }
-  else if (lk.hat === "bobble") { c.fillStyle = "#d93a2b"; c.beginPath(); c.arc(hx, hy + 4, 12.5, Math.PI, 0); c.fill(); c.fillStyle = "#fff"; c.fillRect(hx - 13, hy + 1, 26, 5); c.beginPath(); c.arc(hx, hy - 9, 5, 0, 7); c.fill(); }
-  else if (lk.hat === "sun") { c.fillStyle = "#f2d16b"; c.beginPath(); c.ellipse(hx, hy + 2, 21, 5, 0, 0, 7); c.fill(); c.beginPath(); c.arc(hx, hy + 2, 11, Math.PI, 0); c.fill(); c.fillStyle = "#d93a2b"; c.fillRect(hx - 11, hy - 2, 22, 3); }
-  else if (lk.hat === "bowler") { c.fillStyle = "#1b1b1b"; c.beginPath(); c.ellipse(hx, hy + 2, 17, 4, 0, 0, 7); c.fill(); c.beginPath(); c.arc(hx, hy + 2, 11, Math.PI, 0); c.fill(); }
-  else if (lk.hat === "crown") { c.fillStyle = "#f2b632"; c.beginPath(); c.moveTo(hx - 12, hy + 3); c.lineTo(hx - 12, hy - 11); c.lineTo(hx - 6, hy - 4); c.lineTo(hx, hy - 13); c.lineTo(hx + 6, hy - 4); c.lineTo(hx + 12, hy - 11); c.lineTo(hx + 12, hy + 3); c.fill(); }
-  c.restore();
 }
 
 function drawWorld(th) {

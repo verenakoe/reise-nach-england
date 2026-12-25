@@ -66,8 +66,23 @@ button{cursor:pointer}
 #pen b{color:var(--red);letter-spacing:2px}
 .shop h2{font-size:26px}
 .shop h3{font-size:17px}
-.shophead{display:flex;gap:14px;align-items:center}
-#avatar{flex:none;background:var(--paper-2);border-radius:14px}
+.shophead,.chead{display:flex;gap:14px;align-items:center}
+.shophead{position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;margin:-8px 0;border-bottom:2px solid var(--paper-2)}
+#avatar{flex:none;width:160px;height:180px;background:var(--paper-2);border-radius:14px}
+#cAvatar{flex:none;width:140px;height:160px;background:var(--paper-2);border-radius:14px}
+.shopside{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+#tryInfo{font-weight:700;min-height:1.4em}
+#tryInfo:empty{display:none}
+#goods,#cGroups{display:flex;flex-direction:column;gap:12px}
+.grp h3{font-size:17px;margin-bottom:6px}
+.grp h3 small{font-family:var(--body);font-weight:400;color:var(--ink-soft);font-size:14px}
+.good span{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.good span small{font-size:12.5px}
+.good.try{outline:3px solid var(--red);outline-offset:1px}
+.good em{font-style:normal;font-size:13px;background:var(--paper-2);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.ccard{width:min(680px,100%)}
+#cText{font-family:var(--display);font-size:18px;margin-top:6px}
+@media (max-width:480px){#avatar{width:120px;height:135px}#cAvatar{width:100px;height:114px}.pcard h2{font-size:24px}}
 .goods{display:flex;gap:8px;flex-wrap:wrap}
 .good{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 10px;font-size:15px;display:flex;gap:8px;align-items:center}
 .good i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid var(--ink)}

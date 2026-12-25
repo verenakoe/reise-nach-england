@@ -29,11 +29,16 @@
 
   <section class="card shop" aria-label="Reiseladen">
     <div class="shophead">
-      <canvas id="avatar" width="120" height="130" aria-hidden="true"></canvas>
-      <div><h2>Reiseladen</h2><p class="how">Münzen gibt es für richtige Antworten und auf der Strecke. Du brauchst sie für Tickets, Tipps und hier im Laden.</p></div>
+      <canvas id="avatar" width="320" height="360" aria-hidden="true"></canvas>
+      <div class="shopside">
+        <h2>Reiseladen</h2>
+        <p class="how">Tipp etwas an, um es anzuprobieren. Gekauft wird erst mit dem Knopf.</p>
+        <p id="tryInfo" role="status"></p>
+        <div class="row"><button class="btn" id="buyBtn" hidden></button><button class="btn ghost" id="tryBack" hidden>Zurücklegen</button></div>
+        <button class="btn ghost" id="editFig">Figur ändern</button>
+      </div>
     </div>
-    <h3>Jacke</h3><div class="goods" id="jackets"></div>
-    <h3>Hut</h3><div class="goods" id="hats"></div>
+    <div id="goods"></div>
   </section>
 
   <ol class="route" id="route"></ol>
@@ -71,6 +76,17 @@
   </div>
   <div id="quiz" class="over" hidden></div>
   <div id="panel" class="over" hidden></div>
+</div>
+
+<div id="creator" class="over" hidden>
+  <div class="pcard ccard">
+    <div class="chead">
+      <canvas id="cAvatar" width="280" height="320" aria-hidden="true"></canvas>
+      <div><h2>Who are you?</h2><p class="how">Wähle deine Figur. Alles lässt sich später im Reiseladen ändern.</p><p id="cText" lang="en"></p></div>
+    </div>
+    <div id="cGroups"></div>
+    <div class="row"><button class="btn" id="cDone">Let's go!</button><button class="btn ghost" id="cSkip">Überspringen</button></div>
+  </div>
 </div>
 
 <script type="module" src="js/main.js"></script>

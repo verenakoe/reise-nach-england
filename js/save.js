@@ -8,7 +8,8 @@ const fresh = () => ({
   cur: null,     // laufende Etappe: {id, left: [Item-IDs, die noch richtig beantwortet werden müssen]}
   items: {},     // Item-ID -> [richtig, falsch, letzter Tag]
   own: {},      // gekaufte Sachen aus dem Reiseladen
-  look: {jacket: "#e9603f", hat: ""},
+  look: {},     // Aussehen der Figur, siehe figure.js
+  made: false,  // Figur am Anfang ausgewählt oder übersprungen
   mute: false,
   at: 0
 });

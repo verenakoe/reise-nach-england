@@ -3,14 +3,16 @@ import {UNITS, START, STOPS, ITEMS, BYID, STAGES} from "./content.js";
 import {S, load, save, reset, exportCode, importCode, today} from "./save.js";
 import * as game from "./game.js";
 import {ask, h} from "./quiz.js";
+import {drawFigure, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js";
 
 const $ = s => document.querySelector(s);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const placeBefore = u => u === 1 ? START : STOPS[u - 2][0];
 
+const fixLook = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look); game.setLook(S.look); };
 load();
 game.setMuted(S.mute);
-game.setLook(S.look);
+fixLook();
 
 // laufende Etappe: {idx, st, replay, plan: [{kind, items}], retry: [], review:Set, total, open, mistakes}
 let run = null;
@@ -54,26 +56,72 @@ function renderMap() {
 
 $("#travel").addEventListener("click", () => { const i = nextIdx(); if (i >= 0) startStage(i, false); });
 
-/* ---------- Reiseladen ---------- */
-const JACKETS = [["#e9603f", "Rot", 0], ["#2f6fd0", "Blau", 30], ["#2ea05a", "Grün", 30], ["#8e44ad", "Lila", 45], ["#f2b632", "Gelb", 45], ["#17323a", "Nachtblau", 60]];
-const HATS = [["", "ohne Hut", 0], ["cap", "Kappe", 40], ["bobble", "Bommelmütze", 60], ["sun", "Sonnenhut", 60], ["bowler", "Melone", 120], ["crown", "Krone", 250]];
-function renderShop() {
-  const mk = (list, slot) => list.map(([id, name, price]) => {
-    const key = slot + ":" + id, owned = price === 0 || S.own[key], on = S.look[slot] === id;
-    return h("button", {class: "good" + (on ? " on" : ""), disabled: !owned && S.coins < price,
-      "aria-label": name + (on ? ", angezogen" : owned ? ", anziehen" : ", kaufen für " + price + " Münzen"),
-      onclick: () => {
-        if (!owned) { S.coins -= price; S.own[key] = 1; }
-        S.look[slot] = id; save(); game.setLook(S.look); renderMap();
-      }},
-      slot === "jacket" ? h("i", {style: "background:" + id}) : null, name, owned ? null : h("small", {}, price + " Münzen"));
-  });
-  $("#jackets").replaceChildren(...mk(JACKETS, "jacket"));
-  $("#hats").replaceChildren(...mk(HATS, "hat"));
-  const c = $("#avatar").getContext("2d");
-  c.clearRect(0, 0, 120, 130);
-  game.drawFigure(c, 60, 118, 1, .9, true, S.look, 1.9);
+/* ---------- Reiseladen: erst anprobieren, dann kaufen ---------- */
+let tryOn = null;   // {slot, id, en, de, price}
+let walkT = 0;
+const owns = (slot, id, price) => price === 0 || !!S.own[slot + ":" + id];
+const chip = (o, cls, onclick, swatch, tag) => h("button", {class: "good" + cls, onclick, "aria-label": o[1] + " (" + o[2] + ")"},
+  swatch ? h("i", {style: "background:" + (o[0].includes(":") ? o[0].split(":")[1] : o[0])}) : null,
+  h("span", {lang: "en"}, o[1], h("small", {lang: "de"}, o[2])), tag ? h("em", {}, tag) : null);
+
+function shownLook() { return tryOn ? Object.assign({}, S.look, {[tryOn.slot]: tryOn.id}) : S.look; }
+function paintAvatar() {
+  const cv = $("#avatar"); if (!cv || $("#map").hidden) return;
+  const c = cv.getContext("2d"); c.clearRect(0, 0, 320, 360);
+  drawFigure(c, 150, 325, 1, walkT, true, shownLook(), 4.6);
 }
+setInterval(() => { walkT += .22; paintAvatar(); if (!$("#creator").hidden) paintCreator(); }, 50);
+
+function renderShop() {
+  $("#goods").replaceChildren(...SHOP.map(g => h("div", {class: "grp"},
+    h("h3", {}, h("span", {lang: "en"}, g.en), " ", h("small", {}, g.de)),
+    h("div", {class: "goods"}, g.items.map(o => {
+      const own = owns(g.slot, o[0], o[3]), on = S.look[g.slot] === o[0], tr = tryOn && tryOn.slot === g.slot && tryOn.id === o[0];
+      return chip(o, (on ? " on" : "") + (tr ? " try" : ""), () => {
+        if (own) { S.look[g.slot] = o[0]; tryOn = null; save(); game.setLook(S.look); }
+        else tryOn = {slot: g.slot, id: o[0], en: o[1], de: o[2], price: o[3]};
+        renderShop();
+      }, g.swatch, on ? "an" : own ? "" : o[3] + " Münzen");
+    })))));
+  const buy = $("#buyBtn"), back = $("#tryBack"), info = $("#tryInfo");
+  buy.hidden = back.hidden = !tryOn;
+  if (tryOn) {
+    const miss = tryOn.price - S.coins;
+    info.textContent = "Anprobe: " + tryOn.en + " (" + tryOn.de + ")";
+    buy.disabled = miss > 0;
+    buy.textContent = miss > 0 ? "Dir fehlen " + miss + " Münzen" : "Kaufen für " + tryOn.price + " Münzen";
+  } else info.textContent = "";
+  $("#mCoins").textContent = S.coins;
+  paintAvatar();
+}
+$("#buyBtn").addEventListener("click", () => {
+  if (!tryOn || S.coins < tryOn.price) return;
+  S.coins -= tryOn.price; S.own[tryOn.slot + ":" + tryOn.id] = 1; S.look[tryOn.slot] = tryOn.id; tryOn = null;
+  save(); game.setLook(S.look); renderShop();
+});
+$("#tryBack").addEventListener("click", () => { tryOn = null; renderShop(); });
+
+/* ---------- Figur auswählen, mit englischen Begriffen ---------- */
+let draft = null;
+function paintCreator() {
+  const c = $("#cAvatar").getContext("2d"); c.clearRect(0, 0, 280, 320);
+  drawFigure(c, 130, 290, 1, walkT, true, draft || S.look, 4.1);
+}
+function renderCreator() {
+  $("#cGroups").replaceChildren(...CREATOR.map(g => h("div", {class: "grp"},
+    h("h3", {lang: "en"}, g.en),
+    h("div", {class: "goods"}, g.opts.map(o => chip(o, draft[g.slot] === o[0] ? " on" : "", () => { draft[g.slot] = o[0]; renderCreator(); }, g.swatch))))));
+  $("#cText").textContent = describe(draft);
+  paintCreator();
+}
+function openCreator() { draft = Object.assign({}, S.look); $("#creator").hidden = false; renderCreator(); $("#creator").scrollTop = 0; }
+function closeCreator(keep) {
+  if (keep) Object.assign(S.look, draft);
+  S.made = true; draft = null; save(); game.setLook(S.look); $("#creator").hidden = true; renderMap();
+}
+$("#cDone").addEventListener("click", () => closeCreator(true));
+$("#cSkip").addEventListener("click", () => closeCreator(false));
+$("#editFig").addEventListener("click", openCreator);
 
 /* ---------- Spielstand sichern, laden, löschen ---------- */
 let boxMode = "";
@@ -93,13 +141,13 @@ $("#codeGo").addEventListener("click", async () => {
   if (boxMode === "exp") {
     try { await navigator.clipboard.writeText($("#code").value); $("#codeMsg").textContent = "Kopiert."; }
     catch (e) { $("#code").select(); $("#codeMsg").textContent = "Bitte den markierten Code selbst kopieren."; }
-  } else if (importCode($("#code").value)) { game.setMuted(S.mute); game.setLook(S.look); renderMap(); $("#codeMsg").textContent = "Spielstand geladen."; }
+  } else if (importCode($("#code").value)) { game.setMuted(S.mute); fixLook(); tryOn = null; renderMap(); $("#codeMsg").textContent = "Spielstand geladen."; }
   else $("#codeMsg").textContent = "Der Code ist nicht gültig. Bitte vollständig einfügen.";
 });
 let resetArmed = 0;
 $("#resetBtn").addEventListener("click", e => {
   if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = "Wirklich alles löschen? Noch einmal tippen."; setTimeout(() => { e.target.textContent = "Neu beginnen"; }, 4000); return; }
-  resetArmed = 0; reset(); game.setLook(S.look); e.target.textContent = "Neu beginnen"; $("#saveBox").hidden = true; renderMap();
+  resetArmed = 0; reset(); fixLook(); tryOn = null; e.target.textContent = "Neu beginnen"; $("#saveBox").hidden = true; renderMap();
 });
 
 /* ---------- Etappe ---------- */
@@ -260,4 +308,5 @@ if (window.visualViewport) {
 }
 
 renderMap();
+if (!S.made) openCreator();
 if (new URLSearchParams(location.search).has("debug")) window.__game = {game, S, get run() { return run; }};
