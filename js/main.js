@@ -27,7 +27,16 @@ fixLook();
 let run = null;
 
 /* ---------- Reisekarte ---------- */
-const nextIdx = () => STAGES.findIndex(st => !S.done[st.id]);
+// Quereinstieg: Bei jeder Unit kann man einsteigen. Innerhalb einer Unit geht es der Reihe nach.
+const openAt = i => !S.done[STAGES[i].id] && (STAGES[i].s === 0 || !!S.done[STAGES[i - 1].id]);
+// Nächste Etappe: die angefangene, sonst die nächste offene ab der zuletzt gespielten, sonst die erste offene.
+function nextIdx() {
+  const at = id => STAGES.findIndex(st => st.id === id);
+  if (S.cur && S.cur.left.length && at(S.cur.id) >= 0 && !S.done[S.cur.id]) return at(S.cur.id);
+  const from = S.last ? Math.max(0, at(S.last)) : 0;
+  const i = STAGES.findIndex((st, k) => k >= from && !S.done[st.id]);
+  return i >= 0 ? i : STAGES.findIndex(st => !S.done[st.id]);
+}
 
 function renderMap() {
   const ni = nextIdx(), doneN = STAGES.filter(st => S.done[st.id]).length;
@@ -46,16 +55,17 @@ function renderMap() {
   }
 
   const nowU = ni < 0 ? 99 : STAGES[ni].u, lis = [];
+  const allDone = u => STAGES.every(st => st.u !== u || S.done[st.id]);
   lis.push(h("li", {class: "done"}, h("div", {class: "place"}, START), h("div", {class: "unit"}, "Start der Reise")));
   for (let u = 1; u <= UNITS.length; u++) {
-    const sts = STAGES.filter(st => st.u === u), cls = u < nowU ? "done" : u === nowU ? "now" : "locked";
+    const sts = STAGES.filter(st => st.u === u), cls = allDone(u) ? "done" : u === nowU ? "now" : "open";
     lis.push(h("li", {class: cls + (u === UNITS.length ? " end" : "")},
       h("div", {class: "place"}, STOPS[u - 1][0]),
       h("div", {class: "unit"}, "Unit " + u + ": " + UNITS[u - 1].t),
       h("div", {class: "pips"}, sts.map(st => {
-        const i = STAGES.indexOf(st), done = !!S.done[st.id], now = i === ni;
-        return h("button", {class: "pip" + (done ? " done" : now ? " now" : ""), disabled: !done && !now,
-          "aria-label": "Etappe " + (st.s + 1) + (done ? ", geschafft, noch einmal spielen" : now ? ", jetzt spielen" : ", noch gesperrt"),
+        const i = STAGES.indexOf(st), done = !!S.done[st.id], now = openAt(i);
+        return h("button", {class: "pip" + (done ? " done" : i === ni ? " now" : now ? " open" : ""), disabled: !done && !now,
+          "aria-label": "Etappe " + (st.s + 1) + (done ? ", geschafft, noch einmal spielen" : now ? ", jetzt spielen" : ", erst nach der Etappe davor"),
           onclick: () => startStage(i, done)}, st.s + 1);
       }))));
   }
@@ -164,8 +174,9 @@ function pickReview(idx) {
   const cur = new Set(STAGES[idx].items.map(i => i.id)), seen = new Set(), cand = [];
   for (let i = 0; i < idx; i++) for (const it of STAGES[i].items) if (!cur.has(it.id) && !seen.has(it.id)) { seen.add(it.id); cand.push(it); }
   const t = today();
-  const score = it => { const a = S.items[it.id] || [0, 0, 0]; return (a[1] - a[0]) + Math.min(30, t - a[2]) * .1 + Math.random() * 1.5; };
-  return cand.map(it => [score(it), it]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+  // Noch nie Gelöstes und ganze Sätze kommen zuerst dran.
+  const score = it => { const a = S.items[it.id] || [0, 0, 0]; return (a[1] - a[0]) + (a[0] ? Math.min(30, t - a[2]) * .1 : 4) + (it.type === "t" ? 1.5 : 0) + Math.random() * 1.5; };
+  return cand.map(it => [score(it), it]).sort((a, b) => b[0] - a[0]).slice(0, 5).map(x => x[1]);
 }
 
 // Schranken planen: drei Wörter pro Wort-Schranke, zwei Aufgaben pro Grammatik-Schranke, gut gemischt.
@@ -186,14 +197,15 @@ function startStage(idx, replay) {
     // Was in dieser Etappe schon einmal richtig war, muss nicht noch einmal sein (wichtig nach Änderungen am Inhalt).
     const todo = st.items.filter(i => !(S.items[i.id] || [0])[0]);
     items = (replay || !todo.length ? st.items : todo).concat(replay ? [] : pickReview(idx));
-    if (!replay) { S.cur = {id: st.id, left: items.map(i => i.id)}; save(); }
+    if (!replay) { S.cur = {id: st.id, left: items.map(i => i.id)}; }
   }
+  if (!replay) { S.last = st.id; save(); }
   const own = new Set(st.items.map(i => i.id));
   run = {idx, st, replay, plan: planGates(items), retry: [], review: new Set(items.filter(i => !own.has(i.id)).map(i => i.id)),
          total: items.length, open: items.length, mistakes: 0};
   $("#map").hidden = true; $("#play").hidden = false; $("#panel").hidden = true; $("#quiz").hidden = true;
   const last = st.s === st.n - 1;
-  game.start({gates: run.plan.map(p => p.kind), diff: Math.min(1, (st.u - 1) / 14 * .8 + st.s / st.n * .2), theme: STOPS[st.u - 1][1],
+  game.start({gates: run.plan.map(p => p.kind), diff: Math.min(1, .25 + .75 * ((st.u - 1) / 14 * .8 + st.s / st.n * .2)), theme: STOPS[st.u - 1][1], variant: st.s,
     dest: last ? STOPS[st.u - 1][0] : "Rast " + (st.s + 1), coins: S.coins});
   hudProg();
   toast(placeBefore(st.u) + " nach " + STOPS[st.u - 1][0] + ", Etappe " + (st.s + 1));
@@ -210,8 +222,8 @@ function record(it, ok) {
   S.coins = game.coins(); save();
 }
 const hint = () => {
-  if (game.coins() < 2) { toast("Für einen Tipp brauchst du 2 Münzen."); return false; }
-  game.addCoins(-2); return true;
+  if (game.coins() < 5) { toast("Für einen Tipp brauchst du 5 Münzen."); return false; }
+  game.addCoins(-5); return true;
 };
 
 // Schranke: fragt ihre Aufgaben der Reihe nach ab. Falsche wandern zur letzten Kontrolle.
@@ -246,7 +258,7 @@ async function onGate(g) {
 // Drei Strafpunkte: eine Extra-Aufgabe aus der Grammatik bis zur aktuellen Unit.
 async function onPenalty() {
   const u = run.st.u, pool = ITEMS.filter(i => i.kind === "g" && i.u <= u);
-  const score = it => { const a = S.items[it.id] || [0, 0, 0]; return (a[1] - a[0]) + (it.u === u ? 1 : 0) + Math.random() * 3; };
+  const score = it => { const a = S.items[it.id] || [0, 0, 0]; return (a[1] - a[0]) + (it.u === u ? 1 : 0) + (it.type === "t" || it.type === "f" ? 1.5 : 0) + Math.random() * 3; };
   const it = pool.map(i => [score(i), i]).sort((a, b) => b[0] - a[0])[0][1];
   run.curItem = it;
   const quiz = $("#quiz"); quiz.hidden = false;

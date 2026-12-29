@@ -6,6 +6,7 @@ const fresh = () => ({
   v: 1,
   coins: 0,
   done: {},      // Etappen-ID -> true
+  last: null,    // zuletzt gestartete Etappe, von dort geht die Reise weiter
   cur: null,     // laufende Etappe: {id, left: [Item-IDs, die noch richtig beantwortet werden müssen]}
   items: {},     // Item-ID -> [richtig, falsch, letzter Tag]
   own: {},      // gekaufte Sachen aus dem Reiseladen

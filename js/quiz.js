@@ -12,6 +12,8 @@ function h(tag, attrs, ...kids) {
 }
 export { h };
 
+// Satzanfänge, die im Wortsalat klein geschrieben werden (Namen und "I" bleiben groß)
+const LOWER = new Set("the a an there this that these those he she it we they you my your his her our their its is are am was were do does did can have has what where when who why how whose which don't in on at please let's look open close sit stand come go put take give listen read write some".split(" "));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // Vereinheitlicht Schreibweisen, damit "isn't" und "is not" beide gelten.
@@ -53,7 +55,7 @@ export function speak(text) {
 
 const ASK = {
   v: "Schreib es auf Englisch.", g: "Füll die Lücke.", f: "Im Satz steckt ein Fehler. Schreib ihn richtig.",
-  b: "Bau den Satz.", t: "Übersetze ins Englische."
+  b: "Bring die Wörter in die richtige Reihenfolge und schreib den Satz.", t: "Übersetze ins Englische."
 };
 
 // Zeigt eine Aufgabe im Element root. opts: {title, review, onHint() -> bool, final}
@@ -86,7 +88,7 @@ export function ask(root, it, opts = {}) {
       h("div", {class: "qask"}, ASK[type])
     ];
 
-    if (type === "b") {
+    if (type === "b" && opts.tiles) {
       const words = it.q.split(" ");
       let pool = shuffle(words.map(w => ({w})));
       if (pool.map(p => p.w).join(" ") === it.q) pool.reverse();
@@ -100,16 +102,20 @@ export function ask(root, it, opts = {}) {
       draw();
       kids.push(outEl, poolEl, h("div", {class: "row"}, btn));
     } else {
-      kids.push(h("div", {class: "q"}, type === "v" ? it.de : it.q));
+      if (type === "b") {
+        const words = shuffle(it.q.replace(/[.?!]$/, "").split(" ").map((w, i) => !i && LOWER.has(w.toLowerCase()) ? w.toLowerCase() : w));
+        if (words.join(" ") === it.q.replace(/[.?!]$/, "")) words.reverse();
+        kids.push(h("div", {class: "tiles", "aria-label": "Wörter"}, words.map(w => h("span", {class: "tile flat"}, w))), h("div", {class: "qask"}, /\?$/.test(it.q) ? "Es ist eine Frage." : ""));
+      } else kids.push(h("div", {class: "q"}, type === "v" ? it.de : it.q));
       const inp = h("input", {type: "text", id: "ans", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
-        placeholder: type === "g" ? "fehlendes Wort" : "auf Englisch", "aria-label": "Deine Antwort"});
+        placeholder: type === "g" ? "fehlendes Wort" : type === "b" ? "ganzer Satz" : "auf Englisch", "aria-label": "Deine Antwort"});
       const hintEl = h("div", {class: "hint"});
       const hintBtn = type === "v" ? h("button", {class: "btn ghost", type: "button", onclick: () => {
         if (opts.onHint && !opts.onHint()) return;
         const w = it.en[0];
         hintEl.textContent = "Tipp: " + w[0] + w.slice(1).replace(/[A-Za-z]/g, " _") + "  (" + w.replace(/[^A-Za-z]/g, "").length + " Buchstaben)";
         hintBtn.disabled = true; inp.focus();
-      }}, "Tipp (2 Münzen)") : null;
+      }}, "Tipp (5 Münzen)") : null;
       const form = h("form", {class: "row", onsubmit: e => {
         e.preventDefault(); if (answered) return;
         if (!inp.value.trim()) { inp.focus(); return; }

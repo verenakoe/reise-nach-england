@@ -23,7 +23,7 @@ body.inround .top p,body.inround .top h1{display:none}
 #round .qcard,#round .pcard{width:100%;max-height:none}
 .bar{height:12px;background:#2c4f5a;border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--yellow);transition:width .25s}
-.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--paper);font-size:15px}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);font-size:15px}
 .rtop button{background:none;border:0;color:var(--yellow);font-family:var(--display);font-weight:800;padding:6px 0}
 .opts{display:grid;gap:8px}
 .opts button{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:11px 14px;font-size:18px;text-align:left}

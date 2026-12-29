@@ -163,3 +163,41 @@ a.btn{text-decoration:none;display:block}
 .acc .row{margin-top:8px}
 .accmsg{color:var(--red-d);font-weight:700}
 .accmsg:empty{display:none}
+
+/* ---------- Neuer Look: Tintenkonturen, Pastellkarten, kräftige Farben ---------- */
+:root{--ink:#2a2150;--ink-soft:#5f588a;--paper:#fffdf6;--paper-2:#ece6ff;--red:#ef4b3f;--red-d:#a3261f;--yellow:#ffc928;--green:#2fbd73;--night:#2a2150;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:linear-gradient(#d3f7f8,#9dd9f0 55%,#b7e6c0) fixed}
+.top{color:var(--ink)}
+.top p{opacity:1}
+.card,.qcard,.pcard{border:4px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink)}
+.card:nth-of-type(2n){background:#fff6d6}
+.btn{border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:#fff;box-shadow:0 5px 0 var(--ink)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--ink)}
+.route{background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);padding:22px 18px 20px 30px}
+.route li{color:var(--ink);border-left:5px dashed #b9b3d6}
+.route li.done{border-left:5px solid var(--green)}
+.route li::before{left:-15px;width:20px;height:20px;background:#fff;border:4px solid var(--ink)}
+.route li.done::before{background:var(--green);border-color:var(--ink)}
+.route li.now::before{background:var(--red);border-color:var(--ink)}
+.route .unit{opacity:.8}
+.pip{border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);height:38px;min-width:42px;box-shadow:0 3px 0 var(--ink)}
+.pip.done{background:var(--green);border-color:var(--ink);color:#fff}
+.pip.now{background:var(--red);border-color:var(--ink);color:#fff}
+.pip.open{background:var(--yellow)}
+.pip[disabled]{opacity:.35;box-shadow:none}
+.hbtn{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:99px;box-shadow:0 3px 0 var(--ink)}
+.pill{background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+#toast{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:8px 18px}
+.touch button{border:4px solid var(--ink);background:rgba(255,255,255,.72);color:var(--ink)}
+.touch button:active{background:var(--yellow)}
+.over{background:rgba(42,33,80,.55)}
+.qcard input[type=text]{border:3px solid var(--ink);border-radius:14px}
+.tile{border:3px solid var(--ink);border-radius:12px}
+.tile.flat{box-shadow:none;background:var(--paper-2);font-family:var(--display);font-weight:700}
+.fb{border:3px solid var(--ink);border-left-width:10px;border-radius:16px}
+.fb.ok{background:#d6f5e3;border-color:var(--ink);border-left-color:var(--green)}
+.fb.no{background:#ffe0dc;border-color:var(--ink);border-left-color:var(--red)}
+.good{border:3px solid var(--ink);border-radius:12px}
