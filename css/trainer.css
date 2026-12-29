@@ -33,3 +33,4 @@ body.inround .top p,body.inround .top h1{display:none}
 .miss li{background:#fff;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .miss li b{font-family:var(--display)}
 .score{font-family:var(--display);font-weight:800;font-size:34px}
+body.inround #account{display:none}

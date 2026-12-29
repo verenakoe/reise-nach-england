@@ -24,6 +24,38 @@ An jeder Schranke wartet eine Aufgabe (Wortschatz oder Grammatik).
 Englisch nach Deutsch (auswählen), Hören und schreiben. Ein Wort gilt als sicher, wenn es zweimal hintereinander richtig
 getippt wurde. Der Trainer speichert getrennt vom Spielstand der Reise.
 
+## Konto (optional)
+
+Mit einem Konto liegt der Spielstand zusätzlich in Firebase und ist auf jedem Gerät gleich. Anmeldung mit Spielname und
+Passwort, ohne E-Mail. Solange in `js/cloud.js` bei `CONFIG` nichts eingetragen ist, wird die Anmeldung nicht angezeigt.
+
+Einrichtung in der Firebase-Konsole:
+
+1. Projekt anlegen, Analytics abwählen.
+2. Authentication: Anmeldemethode "E-Mail/Passwort" einschalten.
+3. Firestore Database anlegen, Standort `eur3 (Europe)`, Produktionsmodus.
+4. Diese Regeln unter Firestore, Regeln eintragen und veröffentlichen:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'game', 'trainer', 'at'])
+        && request.resource.data.game.size() < 500000
+        && request.resource.data.trainer.size() < 200000;
+    }
+  }
+}
+```
+
+5. Projekteinstellungen, Web-App hinzufügen. `apiKey` und `projectId` in `js/cloud.js` eintragen.
+
+Passwort vergessen: in der Konsole unter Authentication, Nutzer das Passwort neu setzen. Der Spielname steht dort als
+`spielname@spiel.example.com`. Es wird nie eine E-Mail verschickt.
+
 ## Starten
 
 Das Spiel besteht nur aus statischen Dateien, ohne Build-Schritt.
@@ -43,6 +75,7 @@ Online über GitHub Pages: im Repository unter Settings, Pages als Quelle "Deplo
 - `index.html`, `css/style.css`: Karte und Oberfläche
 - `js/content.js`: alle Wörter, Grammatikaufgaben, Reiseroute, Aufteilung in Etappen
 - `trainer.html`, `css/trainer.css`, `js/trainer.js`: Vokabeltrainer
+- `js/cloud.js`: Konto, Abgleich des Spielstands mit Firebase
 - `js/level.js`: Streckenbau (Hindernisse, Sondermünzen, Fahrten, Schranken)
 - `js/game.js`: Engine (Bewegung, Kollision, Zeichnen, Ton)
 - `js/figure.js`: Spielfigur zeichnen, Figurenauswahl, Waren im Reiseladen

@@ -1,4 +1,5 @@
 // Spielstand: liegt im Browser (localStorage). Export und Import als Code für den Gerätewechsel.
+import { touch } from "./cloud.js";
 const KEY = "reise-nach-england-v1";
 
 const fresh = () => ({
@@ -27,6 +28,7 @@ export function load() {
 export function save() {
   S.at = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  touch();
 }
 
 export function reset() { S = fresh(); save(); }

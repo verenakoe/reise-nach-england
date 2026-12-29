@@ -1,6 +1,7 @@
 // Vokabeltrainer: Units frei wählen, Wörter üben. Eigener Speicher, der Spielstand der Reise bleibt unberührt.
 import { UNITS, ITEMS } from "./content.js";
 import { h, judge, speak } from "./quiz.js";
+import { pull, touch, mount } from "./cloud.js";
 
 const KEY = "reise-nach-england-trainer-v1";
 const SURE = 2;   // so oft hintereinander richtig getippt, dann gilt ein Wort als sicher
@@ -14,9 +15,10 @@ const MODES = [
 const WHICH = [["all", "Alle Wörter", ""], ["open", "Nur unsichere", "noch nicht sicher gekonnt"], ["miss", "Nur Fehlerwörter", "beim letzten Mal falsch"]];
 const LENS = [["10", "10 Wörter", ""], ["20", "20 Wörter", ""], ["all", "Alle", ""]];
 
+await pull();   // Stand aus dem Konto holen, falls angemeldet
 let T = {units: [1], mode: "type", which: "all", len: "10", w: {}};   // w: Wort-ID -> [richtig in Folge, zuletzt falsch 0/1]
 try { const raw = localStorage.getItem(KEY); if (raw) T = Object.assign(T, JSON.parse(raw)); } catch (e) {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) {} touch(); };
 
 const WORDS = ITEMS.filter(i => i.kind === "v");
 const ofUnit = u => WORDS.filter(i => i.u === u);
@@ -164,3 +166,4 @@ function finish(R, early) {
 }
 
 drawSetup();
+mount($("account"));

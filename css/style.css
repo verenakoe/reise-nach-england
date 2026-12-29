@@ -155,3 +155,11 @@ button{cursor:pointer}
 .pcard .big{font-family:var(--display);font-size:20px;display:flex;gap:6px 22px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 
 a.btn{text-decoration:none;display:block}
+
+/* ---------- Konto ---------- */
+.acc{display:flex;flex-direction:column;gap:6px}
+.acc label{font-weight:700;font-size:15px;margin-top:4px}
+.acc input{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:18px;background:#fff;max-width:340px;width:100%}
+.acc .row{margin-top:8px}
+.accmsg{color:var(--red-d);font-weight:700}
+.accmsg:empty{display:none}

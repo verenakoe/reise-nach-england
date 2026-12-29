@@ -2,6 +2,7 @@
 import {UNITS, START, STOPS, ITEMS, BYID, STAGES} from "./content.js";
 import {S, load, save, reset, exportCode, importCode, today} from "./save.js";
 import * as game from "./game.js";
+import {pull, mount} from "./cloud.js";
 import {ask, h} from "./quiz.js";
 import {drawFigure, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js";
 
@@ -17,6 +18,7 @@ function syncContent() {
   if (S.cur && +S.cur.id.split(".")[0] <= 15) S.cur = null;
   S.cv = 5; save();
 }
+await pull();   // Stand aus dem Konto holen, falls angemeldet
 load();
 game.setMuted(S.mute);
 fixLook();
@@ -316,5 +318,6 @@ if (window.visualViewport) {
 }
 
 renderMap();
+mount($("#account"));
 if (!S.made) openCreator();
 if (new URLSearchParams(location.search).has("debug")) window.__game = {game, S, get run() { return run; }};
