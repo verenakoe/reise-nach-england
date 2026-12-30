@@ -4,7 +4,7 @@ import {S, load, save, reset, exportCode, importCode, today} from "./save.js";
 import * as game from "./game.js";
 import {pull, mount} from "./cloud.js";
 import {ask, h} from "./quiz.js";
-import {drawFigure, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js";
+import {drawFigure, drawPet, petFlies, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js";
 
 const $ = s => document.querySelector(s);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -87,7 +87,9 @@ function shownLook() { return tryOn ? Object.assign({}, S.look, {[tryOn.slot]: t
 function paintAvatar() {
   const cv = $("#avatar"); if (!cv || $("#map").hidden) return;
   const c = cv.getContext("2d"); c.clearRect(0, 0, 320, 360);
-  drawFigure(c, 150, 325, 1, walkT, true, shownLook(), 4.6);
+  const lk = shownLook();
+  drawFigure(c, lk.pet ? 125 : 150, 325, 1, walkT, true, lk, 4.6);
+  if (lk.pet) drawPet(c, 262, petFlies(lk.pet) ? 150 + Math.sin(walkT * .6) * 8 : 325, -1, walkT * .6, lk.pet, 3.2);
 }
 setInterval(() => { walkT += .22; paintAvatar(); if (!$("#creator").hidden) paintCreator(); }, 50);
 
@@ -237,7 +239,7 @@ async function onGate(g) {
       const it = spec.items[i]; run.curItem = it;
       const r = await ask(quiz, it, {title: (spec.kind === "g" ? "Grammatik" : "Wörter") + ", Aufgabe " + (i + 1) + " von " + spec.items.length,
         review: run.review.has(it.id), onHint: hint, auto: true});
-      if (r.ok) { game.addCoins(4); run.open--; record(it, true); }
+      if (r.ok) { game.addCoins(run.replay ? 1 : 2); run.open--; record(it, true); }
       else { game.sfx.no(); run.mistakes++; run.retry.push(it); record(it, false); }
       hudProg();
     }
@@ -247,7 +249,7 @@ async function onGate(g) {
     while (run.retry.length) {
       const it = run.retry.shift(); run.curItem = it;
       const r = await ask(quiz, it, {title: "Letzte Kontrolle, noch " + (run.retry.length + 1) + " offen", review: run.review.has(it.id), onHint: hint, auto: true});
-      if (r.ok) { game.addCoins(2); run.open--; record(it, true); }
+      if (r.ok) { game.addCoins(1); run.open--; record(it, true); }
       else { game.sfx.no(); run.mistakes++; run.retry.push(it); record(it, false); }
       hudProg();
     }
@@ -265,7 +267,7 @@ async function onPenalty() {
   const inStage = !run.replay && S.cur && S.cur.left.includes(it.id);
   const r = await ask(quiz, it, {title: "Drei Strafpunkte: Extra-Aufgabe", again: false});
   if (r.ok) {
-    game.addCoins(2);
+    game.addCoins(1);
     if (inStage) {   // zählt dann auch für die Etappe
       run.open--; run.retry = run.retry.filter(x => x !== it);
       run.plan.forEach(p => { p.items = p.items.filter(x => x !== it); });

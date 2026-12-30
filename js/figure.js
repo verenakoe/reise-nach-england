@@ -2,7 +2,7 @@
 
 export const DEFAULT_LOOK = {
   skin: "#f3c9a5", hair: "#6b4226", style: "ponytail", eyes: "#3b6fb5", size: "mid", glasses: "", freckles: "",
-  jacket: "#e9603f", trousers: "#2c4a7c", shoes: "white", hat: "", pack: "#1f8a8a", extra: ""
+  jacket: "#e9603f", trousers: "#2c4a7c", shoes: "white", hat: "", pack: "#1f8a8a", extra: "", pet: ""
 };
 
 // Figur erstellen: [Wert, englisch, deutsch]. Alles gratis.
@@ -48,8 +48,64 @@ export const SHOP = [
     ["#22201f", "black", "schwarz", 25], ["#ef7fb0", "pink", "rosa", 25]]},
   {slot: "extra", en: "extras", de: "Extras", items: [
     ["", "nothing", "nichts", 0], ["scarf", "scarf", "Schal", 50], ["bowtie", "bow tie", "Fliege", 60], ["sunglasses", "sunglasses", "Sonnenbrille", 80],
-    ["cape", "cape", "Umhang", 140], ["wings", "butterfly wings", "Schmetterlingsflügel", 200]]}
+    ["cape", "cape", "Umhang", 140], ["wings", "butterfly wings", "Schmetterlingsflügel", 200]]},
+  // Begleiter laufen oder fliegen im Spiel mit (Tiere aus Unit 9).
+  {slot: "pet", en: "pet", de: "Begleiter", items: [
+    ["", "no pet", "kein Tier", 0], ["hamster", "hamster", "Hamster", 200], ["tortoise", "tortoise", "Schildkröte", 250], ["rabbit", "rabbit", "Kaninchen", 300],
+    ["cat", "cat", "Katze", 350], ["dog", "dog", "Hund", 350], ["budgie", "budgie", "Wellensittich", 400], ["bat", "bat", "Fledermaus", 450],
+    ["owl", "owl", "Eule", 500], ["parrot", "parrot", "Papagei", 600], ["dragon", "baby dragon", "Drachenbaby", 900]]}
 ];
+
+/* ---------- Begleiter ---------- */
+const PETS = {
+  hamster: {c: "#e9b56a", b: "#fff3dc"}, tortoise: {c: "#4fae5a", b: "#b8d98a"}, rabbit: {c: "#f7f4ee", b: "#f5b8c8"}, cat: {c: "#f08a3c", b: "#fff3dc"},
+  dog: {c: "#9a6a3f", b: "#f3d9b5"}, budgie: {c: "#3fb0e6", b: "#ffe04a", fly: 1}, bat: {c: "#7b5bd6", b: "#b9a6f2", fly: 1},
+  owl: {c: "#a0703f", b: "#f3e2c0", fly: 1}, parrot: {c: "#ef4b3f", b: "#ffc928", fly: 1}, dragon: {c: "#2fbd73", b: "#ffd84a", fly: 1}
+};
+export const petFlies = id => !!(PETS[id] && PETS[id].fly);
+// (x, y) ist bei Lauftieren der Fußpunkt, bei Flugtieren die Mitte.
+export function drawPet(c, x, y, f, t, id, s = 1) {
+  const p = PETS[id]; if (!p) return;
+  const INK = "#2a2150", el = (ex, ey, rx, ry, col, line = 2) => { c.fillStyle = col; c.beginPath(); c.ellipse(ex, ey, rx, ry, 0, 0, 7); c.fill(); if (line) { c.strokeStyle = INK; c.lineWidth = line; c.stroke(); } };
+  const tri = (a, b, d, e, g, k, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo(g, k); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.lineJoin = "round"; c.stroke(); };
+  const eye = (ex, ey, r = 2) => { c.fillStyle = INK; c.beginPath(); c.arc(ex, ey, r, 0, 7); c.fill(); };
+  c.save(); c.translate(x, y); c.scale(f * s, s);
+  const step = Math.sin(t * 2) * 2, flap = Math.sin(t * 3);
+  if (id === "hamster") {
+    el(-4, -8, 3, 3, p.c); el(0, -8, 11, 8, p.c); el(4, -5, 6, 4, p.b, 0); el(6, -15, 3, 3, p.c); eye(6, -10); eye(11, -7, 1.3);
+  } else if (id === "tortoise") {
+    el(-9 + step * .5, -2, 3, 3, p.b); el(7 - step * .5, -2, 3, 3, p.b); el(14, -8, 5, 4, p.b); eye(16, -9, 1.5);
+    c.fillStyle = p.c; c.beginPath(); c.ellipse(0, -5, 13, 11, 0, Math.PI, 0); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-5, -14); c.lineTo(-3, -6); c.moveTo(5, -14); c.lineTo(3, -6); c.stroke();
+  } else if (id === "rabbit") {
+    const hop = Math.abs(Math.sin(t)) * -5; c.translate(0, hop);
+    el(-10, -8, 4, 4, "#fff"); el(0, -9, 10, 9, p.c); el(4, -28, 3, 9, p.c); el(9, -27, 3, 9, p.c); el(4, -27, 1.2, 6, p.b, 0); el(8, -17, 7, 6, p.c); eye(10, -18); el(14, -15, 1.5, 1.2, p.b, 0);
+  } else if (id === "cat" || id === "dog") {
+    c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(-11, -10);
+    if (id === "cat") c.quadraticCurveTo(-20, -14, -17, -26 + step); else c.lineTo(-18, -18 + Math.sin(t * 5) * 4);
+    c.stroke(); c.strokeStyle = p.c; c.lineWidth = 3; c.stroke();
+    el(-7 + step, -2, 3, 3, p.c); el(6 - step, -2, 3, 3, p.c); el(0, -10, 12, 8, p.c);
+    if (id === "cat") { tri(5, -22, 7, -31, 11, -24, p.c); tri(12, -24, 16, -31, 17, -22, p.c); }
+    el(11, -19, 8, 7, p.c);
+    if (id === "dog") { el(5, -18, 3.5, 6, "#6b4226"); el(17, -16, 4.5, 3.5, p.b); eye(19.5, -17, 1.6); } else el(15, -16, 3, 2.2, p.b, 0);
+    eye(12, -21);
+  } else if (id === "bat") {
+    tri(-4, -2, -22, -10 - flap * 8, -12, 6, p.c); tri(4, -2, 22, -10 - flap * 8, 12, 6, p.c);
+    tri(-5, -8, -4, -15, -1, -9, p.c); tri(5, -8, 4, -15, 1, -9, p.c); el(0, 0, 8, 9, p.c); eye(-3, -2); eye(3, -2);
+    c.fillStyle = "#fff"; c.fillRect(-2, 3, 1.6, 3); c.fillRect(.5, 3, 1.6, 3);
+  } else if (id === "dragon") {
+    tri(-4, -4, -20, -16 - flap * 7, -12, 2, p.b); tri(-10, 2, -22, 8, -10, 7, p.c);
+    el(-2, 2, 11, 9, p.c); el(0, 5, 6, 5, p.b, 0); el(10, -8, 8, 7, p.c); tri(6, -13, 8, -20, 11, -14, p.b); el(16, -6, 4, 3, p.c); eye(11, -10); eye(18, -7, 1);
+  } else {   // Vögel
+    const owl = id === "owl";
+    tri(-6, 2, -18, 6, -8, 8, p.c);
+    el(0, 0, owl ? 11 : 9, owl ? 12 : 9, p.c); el(2, 3, owl ? 6 : 5, owl ? 7 : 5, p.b, 0);
+    tri(-2, -2, -14, -8 - flap * 9, -6, 5, id === "parrot" ? "#3f7cf5" : p.c);
+    if (owl) { tri(-8, -9, -7, -16, -3, -11, p.c); tri(8, -9, 7, -16, 3, -11, p.c); el(-4, -4, 4.5, 4.5, "#fff"); el(4, -4, 4.5, 4.5, "#fff"); eye(-3, -4); eye(5, -4); tri(-1, -1, 3, -1, 1, 3, "#ffac14"); }
+    else { el(7, -8, 6, 6, p.c); eye(9, -9); tri(12, -9, 18, -6, 12, -4, id === "parrot" ? "#2a2150" : "#ffac14"); }
+  }
+  c.restore();
+}
 
 function rr(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);

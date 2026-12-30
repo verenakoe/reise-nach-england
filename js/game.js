@@ -1,6 +1,6 @@
 // Jump-'n'-Run-Engine: Bewegung, Kollision, Zeichnen. Aufgaben und Spielstand liegen in main.js.
 import {buildLevel, H, GY} from "./level.js";
-import {drawFigure, DEFAULT_LOOK} from "./figure.js";
+import {drawFigure, drawPet, petFlies, DEFAULT_LOOK} from "./figure.js";
 
 // Sichtfenster in Spielpunkten. Passt sich an den Bildschirm an: kleine Bildschirme zeigen einen kleineren Ausschnitt, dafür größer.
 let W = 960, VH = 540, SC = 1, camY = 0, lastCW = 0, lastCH = 0;
@@ -8,6 +8,7 @@ let W = 960, VH = 540, SC = 1, camY = 0, lastCW = 0, lastCH = 0;
 let cv, ctx, cb = {};
 let L = null, P = null, G = {pen: 0, coins: 0};
 let state = "idle";            // idle | run | quiz | paused | done
+let pet = null;
 let safe = 80, safeY = GY, camX = 0, fx = [], squash = 0, time = 0, last = 0, acc = 0, jumpBuf = 0;
 let look = DEFAULT_LOOK;
 const keys = {left: false, right: false, jump: false};
@@ -83,7 +84,7 @@ export function start(cfg) {
   L = buildLevel(cfg.gates, cfg.diff, cfg.theme);
   L.theme = makeTheme(cfg.theme, cfg.variant || 0); L.dest = cfg.dest;
   G = {pen: 0, coins: cfg.coins || 0};
-  safe = 80; safeY = GY; camX = 0; fx = []; squash = 0; resize(); camY = Math.max(0, H - VH - 45); clearKeys();
+  safe = 80; safeY = GY; camX = 0; fx = []; squash = 0; pet = null; resize(); camY = Math.max(0, H - VH - 45); clearKeys();
   P = {x: 80, y: GY - 54, w: 30, h: 54, vx: 0, vy: 0, ground: true, on: null, face: 1, inv: 0, coy: 0, walk: 0, scale: 1, pow: 0, ride: null};
   state = "run"; hud();
 }
@@ -250,6 +251,13 @@ function loop(t) {
     if (state === "run") { acc += dt; while (acc >= STEP && state === "run") { step(STEP); acc -= STEP; } }
     else { acc = 0; if (state !== "paused") { time += dt; for (const g of L.gates) if (g.open && g.anim < 1) g.anim = Math.min(1, g.anim + dt * 3); } }
     if (state !== "paused") {
+      if (look.pet) {   // Begleiter folgt mit etwas Abstand
+        const fly = petFlies(look.pet) || P.ride, tx = P.x + P.w / 2 - P.face * (P.ride ? 10 : 42), ty = fly ? P.y - 16 + Math.sin(time * 3) * 6 : P.y + P.h;
+        if (!pet || Math.abs(pet.x - tx) > 600) pet = {x: tx, y: ty, f: P.face};
+        pet.x += (tx - pet.x) * Math.min(1, dt * 5); pet.y += (ty - pet.y) * Math.min(1, dt * (fly ? 5 : 14));
+        if (Math.abs(tx - pet.x) > 6) pet.f = tx > pet.x ? 1 : -1; else pet.f = P.face;
+        pet.t = (pet.t || 0) + dt * (4 + Math.min(8, Math.abs(tx - pet.x) * .2));
+      }
       squash += (0 - squash) * Math.min(1, dt * 11);
       for (const f of fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.g * dt; }
       if (fx.length) fx = fx.filter(f => f.t < f.d);
@@ -567,6 +575,7 @@ function drawWorld(th) {
       ctx.restore();
     }
   }
+  if (look.pet && pet) drawPet(ctx, pet.x, pet.y - (petFlies(look.pet) || !P.ride ? 0 : 20), pet.f, pet.t, look.pet, 1.15);
   for (const f of fx) {
     const k = f.t / f.d;
     ctx.globalAlpha = f.dust ? (1 - k) * .8 : Math.min(1, (1 - k) * 2);
