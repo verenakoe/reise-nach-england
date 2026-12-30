@@ -53,13 +53,13 @@ export const SHOP = [
   {slot: "pet", en: "pet", de: "Begleiter", items: [
     ["", "no pet", "kein Tier", 0], ["hamster", "hamster", "Hamster", 200], ["tortoise", "tortoise", "Schildkröte", 250], ["rabbit", "rabbit", "Kaninchen", 300],
     ["cat", "cat", "Katze", 350], ["dog", "dog", "Hund", 350], ["budgie", "budgie", "Wellensittich", 400], ["bat", "bat", "Fledermaus", 450],
-    ["owl", "owl", "Eule", 500], ["parrot", "parrot", "Papagei", 600], ["dragon", "baby dragon", "Drachenbaby", 900]]}
+    ["owl", "owl", "Eule", 500], ["parrot", "parrot", "Papagei", 600], ["capybara", "capybara", "Wasserschwein", 700], ["dragon", "baby dragon", "Drachenbaby", 900]]}
 ];
 
 /* ---------- Begleiter ---------- */
 const PETS = {
   hamster: {c: "#e9b56a", b: "#fff3dc"}, tortoise: {c: "#4fae5a", b: "#b8d98a"}, rabbit: {c: "#f7f4ee", b: "#f5b8c8"}, cat: {c: "#f08a3c", b: "#fff3dc"},
-  dog: {c: "#9a6a3f", b: "#f3d9b5"}, budgie: {c: "#3fb0e6", b: "#ffe04a", fly: 1}, bat: {c: "#7b5bd6", b: "#b9a6f2", fly: 1},
+  dog: {c: "#9a6a3f", b: "#f3d9b5"}, capybara: {c: "#b07a45", b: "#8a5a30"}, budgie: {c: "#3fb0e6", b: "#ffe04a", fly: 1}, bat: {c: "#7b5bd6", b: "#b9a6f2", fly: 1},
   owl: {c: "#a0703f", b: "#f3e2c0", fly: 1}, parrot: {c: "#ef4b3f", b: "#ffc928", fly: 1}, dragon: {c: "#2fbd73", b: "#ffd84a", fly: 1}
 };
 export const petFlies = id => !!(PETS[id] && PETS[id].fly);
@@ -89,6 +89,13 @@ export function drawPet(c, x, y, f, t, id, s = 1) {
     el(11, -19, 8, 7, p.c);
     if (id === "dog") { el(5, -18, 3.5, 6, "#6b4226"); el(17, -16, 4.5, 3.5, p.b); eye(19.5, -17, 1.6); } else el(15, -16, 3, 2.2, p.b, 0);
     eye(12, -21);
+  } else if (id === "capybara") {   // gemütlich, mit Orange auf dem Kopf
+    for (const lx of [-10 + step, -3 - step, 6 + step, 12 - step]) el(lx, -2, 2.8, 3.5, p.b);
+    c.fillStyle = p.c; c.beginPath(); c.roundRect(-16, -19, 30, 16, 8); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+    el(8, -25, 2.5, 3, p.b);
+    c.fillStyle = p.c; c.beginPath(); c.roundRect(6, -25, 17, 13, 5); c.fill(); c.stroke();
+    eye(14, -20, 1.8); el(21.5, -19, 1.4, 2, INK, 0);
+    el(13, -29, 4.5, 4.5, "#ff9a1f"); c.fillStyle = "#2fbd73"; c.fillRect(12.5, -35, 2, 3);
   } else if (id === "bat") {
     tri(-4, -2, -22, -10 - flap * 8, -12, 6, p.c); tri(4, -2, 22, -10 - flap * 8, 12, 6, p.c);
     tri(-5, -8, -4, -15, -1, -9, p.c); tri(5, -8, 4, -15, 1, -9, p.c); el(0, 0, 8, 9, p.c); eye(-3, -2); eye(3, -2);
