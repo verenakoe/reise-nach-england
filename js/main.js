@@ -1,10 +1,10 @@
 // Zusammenbau: Reisekarte, Reiseladen, Etappenablauf, Schranken, Spielstand.
-import {UNITS, START, STOPS, ITEMS, BYID, STAGES} from "./content.js";
-import {S, load, save, reset, exportCode, importCode, today} from "./save.js";
-import * as game from "./game.js";
-import {pull, mount} from "./cloud.js";
-import {ask, h} from "./quiz.js";
-import {drawFigure, drawPet, petFlies, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js";
+import {UNITS, START, STOPS, ITEMS, BYID, STAGES} from "./content.js?v=1798628729";
+import {S, load, save, reset, exportCode, importCode, today} from "./save.js?v=1798628729";
+import * as game from "./game.js?v=1798628729";
+import {pull, mount} from "./cloud.js?v=1798628729";
+import {ask, h} from "./quiz.js?v=1798628729";
+import {drawFigure, drawPet, petFlies, DEFAULT_LOOK, CREATOR, SHOP, describe} from "./figure.js?v=1798628729";
 
 const $ = s => document.querySelector(s);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -1,6 +1,6 @@
 // Jump-'n'-Run-Engine: Bewegung, Kollision, Zeichnen. Aufgaben und Spielstand liegen in main.js.
-import {buildLevel, H, GY} from "./level.js";
-import {drawFigure, drawPet, petFlies, DEFAULT_LOOK} from "./figure.js";
+import {buildLevel, H, GY} from "./level.js?v=1798628729";
+import {drawFigure, drawPet, petFlies, DEFAULT_LOOK} from "./figure.js?v=1798628729";
 
 // Sichtfenster in Spielpunkten. Passt sich an den Bildschirm an: kleine Bildschirme zeigen einen kleineren Ausschnitt, dafür größer.
 let W = 960, VH = 540, SC = 1, camY = 0, lastCW = 0, lastCH = 0;

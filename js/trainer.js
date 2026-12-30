@@ -1,7 +1,7 @@
 // Vokabeltrainer: Units frei wählen, Wörter üben. Eigener Speicher, der Spielstand der Reise bleibt unberührt.
-import { UNITS, ITEMS } from "./content.js";
-import { h, judge, speak } from "./quiz.js";
-import { pull, touch, mount } from "./cloud.js";
+import { UNITS, ITEMS } from "./content.js?v=1798628729";
+import { h, judge, speak } from "./quiz.js?v=1798628729";
+import { pull, touch, mount } from "./cloud.js?v=1798628729";
 
 const KEY = "reise-nach-england-trainer-v1";
 const SURE = 2;   // so oft hintereinander richtig getippt, dann gilt ein Wort als sicher
